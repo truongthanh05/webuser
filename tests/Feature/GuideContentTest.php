@@ -1,0 +1,78 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Services\GuideRepository;
+use Tests\TestCase;
+
+class GuideContentTest extends TestCase
+{
+    public function test_every_paragraph_list_and_table_from_the_twenty_source_sections_is_published(): void
+    {
+        $source = str_replace("\r\n", "\n", file_get_contents(base_path('content/sources/huong-dan-2026-12-07.md')));
+        $sections = preg_split('/^## \d+\. [^\n]+\n/m', $source);
+        array_shift($sections);
+        $this->assertCount(20, $sections);
+
+        $mapping = [1 => [1], 2 => [3], 3 => [4, 5], 4 => [6], 5 => [7], 6 => [8], 7 => [9], 8 => [11], 9 => [12], 10 => [13], 11 => [10], 12 => [14], 13 => [17], 14 => [18], 15 => [19], 16 => [20], 17 => [21], 18 => [22], 19 => [23], 20 => [24]];
+        $articles = app(GuideRepository::class)->all()->keyBy('id');
+        foreach ($sections as $index => $section) {
+            $number = $index + 1;
+            $published = collect($mapping[$number])->map(fn ($id) => $articles[$id]['markdown'])->implode("\n\n");
+            foreach (preg_split('/\n\s*\n/', trim($section)) as $block) {
+                if (preg_match('/^### /', $block)) { continue; }
+                $this->assertStringContainsString(trim($block), $published, 'Missing content in source section '.$number);
+            }
+        }
+    }
+
+    public function test_guide_links_icons_categories_and_update_dates_are_valid(): void
+    {
+        $repository = app(GuideRepository::class);
+        $articles = $repository->all();
+        $this->assertCount(24, $articles);
+        $this->assertCount(24, $articles->pluck('slug')->unique());
+        foreach ($articles as $article) {
+            $this->assertFileExists(public_path('images/game/'.$article['image']));
+            $this->assertTrue($repository->categories()->has($article['category']));
+            $this->assertSame('2026-12-07', $article['updated_at']);
+            $rendered = $repository->render($article['markdown']);
+            if ($article['id'] !== 16) { $this->assertNotEmpty($rendered['toc']); }
+            preg_match_all('~href="/cam-nang/([^"#?]+)~', $rendered['html'], $links);
+            foreach ($links[1] as $slug) {
+                $this->assertTrue($articles->contains('slug', $slug), 'Broken guide link: '.$slug);
+            }
+        }
+    }
+
+    public function test_new_systems_can_be_browsed_searched_and_read_by_guests(): void
+    {
+        foreach ([
+            'noi-tai' => 'Đá Ngũ Sắc',
+            'che-tao-nang-cap-boi' => 'Phân rã đá',
+            'chan-menh' => 'Ngục Xiền Xích',
+            'vong-quay-thuong-de' => 'Rương phụ',
+            'bang-hoi' => 'Capsule Bang Hội',
+            'doanh-trai' => 'Lính Canh',
+            'ban-do-kho-bau' => '110 cấp',
+            'ngoc-rong-dieu-uoc' => 'Điều ước khác',
+        ] as $slug => $content) {
+            $this->get('/cam-nang/'.$slug)->assertOk()->assertSee($content)->assertSee('07/12/2026');
+            $this->assertGuest();
+        }
+        $this->get('/cam-nang?category=bang-hoi')->assertOk()->assertSee('3 bài viết');
+        $this->get('/cam-nang?q=Huyet+An+Gohan')->assertOk()->assertSee('Đệ Gohan');
+        $this->get('/cam-nang?q=phap+ban+khong+ton+tai')->assertOk()->assertSee('Chưa tìm thấy bài phù hợp');
+        $this->get('/hoi-dap')->assertOk()->assertSee('24 câu hỏi')->assertSee('Chân Mệnh')->assertSee('Bản Đồ Kho Báu');
+    }
+
+    public function test_obsolete_rates_costs_and_unimplemented_upgrade_claims_are_removed(): void
+    {
+        $all = app(GuideRepository::class)->all()->pluck('markdown')->implode("\n");
+        foreach (['Capsule Bạc 5%', 'Capsule Vàng 0,5%', 'Mỗi Capsule quay riêng 10%', '1.378 triệu', 'nấc II đến X chỉ xét cấp chuyển sinh và vàng', 'Thời gian bùa đệ chỉ giảm khi online', 'không có nghĩa đã mở một công thức rèn đầy đủ'] as $obsolete) {
+            $this->assertStringNotContainsString($obsolete, $all);
+        }
+        $this->get('/cam-nang/su-phu-va-nac-suc-manh')->assertOk()->assertSee('Tinh Hoa Đột Phá')->assertSee('Zamasus');
+        $this->get('/cam-nang/cay-suc-manh-tiem-nang')->assertOk()->assertSee('50 tỷ')->assertSee('HP thực đánh mất');
+    }
+}

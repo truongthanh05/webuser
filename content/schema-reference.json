@@ -1,0 +1,805 @@
+{
+  "source": "b_FULL_60_TABLES_20261121_134903.sql",
+  "tables": {
+    "account": {
+      "columns": {
+        "id": "int(11) NOT NULL AUTO_INCREMENT",
+        "username": "varchar(20) NOT NULL",
+        "password": "varchar(100) NOT NULL",
+        "email": "longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL",
+        "create_time": "timestamp NULL DEFAULT current_timestamp()",
+        "update_time": "timestamp NULL DEFAULT current_timestamp()",
+        "ban": "tinyint(1) NOT NULL DEFAULT 0",
+        "is_admin": "tinyint(1) NOT NULL DEFAULT 0",
+        "last_time_login": "timestamp NOT NULL DEFAULT '2002-07-30 17:00:00'",
+        "last_time_logout": "timestamp NOT NULL DEFAULT '2002-07-30 17:00:00'",
+        "ip_address": "varchar(50) DEFAULT NULL",
+        "active": "int(11) NOT NULL DEFAULT 1",
+        "thoi_vang": "int(11) NOT NULL DEFAULT 0",
+        "server_login": "int(11) NOT NULL DEFAULT -1",
+        "bd_player": "double DEFAULT 1",
+        "is_gift_box": "tinyint(1) DEFAULT 0",
+        "gift_time": "varchar(255) DEFAULT '0'",
+        "reward": "longtext DEFAULT NULL",
+        "vnd": "int(11) NOT NULL DEFAULT 0",
+        "tongnap": "int(11) NOT NULL DEFAULT 0",
+        "token": "text NOT NULL",
+        "xsrf_token": "text NOT NULL",
+        "newpass": "text NOT NULL",
+        "luotquay": "int(11) NOT NULL DEFAULT 0",
+        "vang": "bigint(20) NOT NULL DEFAULT 0",
+        "event_point": "int(11) NOT NULL DEFAULT 0",
+        "vip": "int(11) NOT NULL DEFAULT 0",
+        "tichdiem": "int(11) NOT NULL DEFAULT 0"
+      }
+    },
+    "achievement_template": {
+      "columns": {
+        "id": "int(11) NOT NULL AUTO_INCREMENT",
+        "info1": "text NOT NULL",
+        "info2": "text NOT NULL",
+        "money": "int(11) NOT NULL",
+        "max_count": "bigint(20) NOT NULL"
+      }
+    },
+    "array_head_2_frames": {
+      "columns": {
+        "id": "int(11) NOT NULL",
+        "data": "text NOT NULL"
+      }
+    },
+    "bg_item_template": {
+      "columns": {
+        "id": "int(11) NOT NULL",
+        "image_id": "int(11) NOT NULL",
+        "layer": "int(11) NOT NULL",
+        "dx": "int(11) NOT NULL",
+        "dy": "int(11) NOT NULL"
+      }
+    },
+    "boss_admin_config": {
+      "columns": {
+        "boss_id": "int(11) NOT NULL",
+        "enabled": "tinyint(1) NOT NULL DEFAULT 1",
+        "custom_drops": "tinyint(1) NOT NULL DEFAULT 0",
+        "drops": "text NOT NULL",
+        "combat": "text DEFAULT NULL",
+        "spawn_maps": "text DEFAULT NULL",
+        "revision": "int(11) NOT NULL DEFAULT 0"
+      }
+    },
+    "clan": {
+      "columns": {
+        "id": "int(11) NOT NULL",
+        "NAME": "varchar(255) NOT NULL",
+        "NAME_2": "varchar(4) NOT NULL",
+        "slogan": "varchar(255) NOT NULL DEFAULT ''",
+        "img_id": "int(11) NOT NULL DEFAULT 0",
+        "power_point": "bigint(20) NOT NULL DEFAULT 0",
+        "max_member": "smallint(6) NOT NULL DEFAULT 10",
+        "clan_point": "int(11) NOT NULL DEFAULT 0",
+        "LEVEL": "int(11) NOT NULL DEFAULT 1",
+        "members": "text NOT NULL",
+        "tops": "text NOT NULL",
+        "create_time": "timestamp NOT NULL DEFAULT current_timestamp()"
+      }
+    },
+    "clan_task_template": {
+      "columns": {
+        "id": "int(11) NOT NULL",
+        "NAME": "varchar(255) NOT NULL",
+        "max_count_lv1": "varchar(255) NOT NULL",
+        "max_count_lv2": "varchar(255) NOT NULL",
+        "max_count_lv3": "varchar(255) NOT NULL",
+        "max_count_lv4": "varchar(255) NOT NULL",
+        "max_count_lv5": "varchar(255) NOT NULL"
+      }
+    },
+    "data_badges": {
+      "columns": {
+        "id": "int(11) NOT NULL AUTO_INCREMENT",
+        "idEffect": "int(11) NOT NULL",
+        "idItem": "int(11) NOT NULL",
+        "NAME": "text CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL",
+        "Options": "text NOT NULL"
+      }
+    },
+    "flag_bag": {
+      "columns": {
+        "id": "int(11) NOT NULL",
+        "icon_data": "varchar(1000) NOT NULL",
+        "NAME": "varchar(255) NOT NULL DEFAULT 'flag_bag'",
+        "gold": "int(11) NOT NULL DEFAULT -1",
+        "gem": "int(11) NOT NULL DEFAULT -1",
+        "icon_id": "int(11) NOT NULL DEFAULT 0"
+      }
+    },
+    "giftcode": {
+      "columns": {
+        "id": "int(11) NOT NULL AUTO_INCREMENT",
+        "code": "text NOT NULL",
+        "count_left": "int(11) NOT NULL",
+        "detail": "text NOT NULL",
+        "datecreate": "timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()",
+        "expired": "timestamp NOT NULL DEFAULT '2037-12-31 17:00:00'"
+      }
+    },
+    "head_avatar": {
+      "columns": {
+        "head_id": "int(11) NOT NULL",
+        "avatar_id": "int(11) NOT NULL"
+      }
+    },
+    "history_transaction": {
+      "columns": {
+        "id": "int(11) NOT NULL AUTO_INCREMENT",
+        "player_1": "varchar(255) NOT NULL",
+        "player_2": "varchar(255) NOT NULL",
+        "item_player_1": "text NOT NULL",
+        "item_player_2": "text NOT NULL",
+        "bag_1_before_tran": "text NOT NULL",
+        "bag_2_before_tran": "text NOT NULL",
+        "bag_1_after_tran": "text NOT NULL",
+        "bag_2_after_tran": "text NOT NULL",
+        "time_tran": "timestamp NOT NULL DEFAULT current_timestamp()"
+      }
+    },
+    "img_by_name": {
+      "columns": {
+        "id": "int(11) NOT NULL AUTO_INCREMENT",
+        "NAME": "varchar(55) NOT NULL",
+        "n_frame": "int(11) NOT NULL"
+      }
+    },
+    "intrinsic": {
+      "columns": {
+        "id": "int(11) NOT NULL",
+        "NAME": "varchar(255) NOT NULL",
+        "param_from_1": "int(11) NOT NULL DEFAULT 0",
+        "param_to_1": "int(11) NOT NULL DEFAULT 0",
+        "param_from_2": "int(11) NOT NULL DEFAULT 0",
+        "param_to_2": "int(11) NOT NULL DEFAULT 0",
+        "icon": "int(11) NOT NULL DEFAULT 0",
+        "gender": "smallint(6) NOT NULL DEFAULT 3"
+      }
+    },
+    "item_option_template": {
+      "columns": {
+        "id": "int(11) NOT NULL",
+        "NAME": "varchar(255) NOT NULL"
+      }
+    },
+    "item_shop": {
+      "columns": {
+        "id": "int(11) NOT NULL AUTO_INCREMENT",
+        "tab_id": "int(11) NOT NULL",
+        "temp_id": "int(11) NOT NULL",
+        "is_new": "tinyint(1) NOT NULL DEFAULT 1",
+        "is_sell": "tinyint(1) NOT NULL DEFAULT 1",
+        "type_sell": "int(11) DEFAULT 1",
+        "cost": "int(11) DEFAULT 0",
+        "icon_spec": "int(11) DEFAULT 0",
+        "create_time": "timestamp NULL DEFAULT current_timestamp()",
+        "sale_quantity": "int(11) DEFAULT NULL"
+      }
+    },
+    "item_shop_option": {
+      "columns": {
+        "id": "int(11) NOT NULL AUTO_INCREMENT",
+        "item_shop_id": "int(11) NOT NULL",
+        "option_id": "int(11) NOT NULL",
+        "param": "int(11) NOT NULL"
+      }
+    },
+    "item_template": {
+      "columns": {
+        "id": "int(11) NOT NULL",
+        "TYPE": "int(11) NOT NULL",
+        "gender": "smallint(6) NOT NULL",
+        "NAME": "varchar(255) NOT NULL",
+        "description": "varchar(75) DEFAULT NULL",
+        "level": "int(11) NOT NULL DEFAULT 0",
+        "icon_id": "int(11) NOT NULL",
+        "part": "int(11) NOT NULL",
+        "is_up_to_up": "tinyint(1) NOT NULL",
+        "power_require": "int(11) NOT NULL",
+        "gold": "int(11) NOT NULL DEFAULT 0",
+        "gem": "int(11) NOT NULL DEFAULT 0",
+        "head": "int(11) NOT NULL DEFAULT -1",
+        "body": "int(11) NOT NULL DEFAULT -1",
+        "leg": "int(11) NOT NULL DEFAULT -1"
+      }
+    },
+    "item_template_option": {
+      "columns": {
+        "template_id": "int(11) NOT NULL",
+        "option_id": "smallint(5) unsigned NOT NULL",
+        "param": "smallint(5) unsigned NOT NULL",
+        "sort_order": "tinyint(3) unsigned NOT NULL"
+      }
+    },
+    "map_template": {
+      "columns": {
+        "id": "int(11) NOT NULL",
+        "NAME": "varchar(55) NOT NULL",
+        "zones": "int(11) NOT NULL DEFAULT 1",
+        "max_player": "int(11) NOT NULL DEFAULT 15",
+        "data": "varchar(1000) NOT NULL DEFAULT '[]'",
+        "type": "int(11) NOT NULL DEFAULT 1",
+        "planet_id": "int(11) NOT NULL DEFAULT 1",
+        "bg_type": "int(11) NOT NULL DEFAULT 1",
+        "tile_id": "int(11) NOT NULL DEFAULT 1",
+        "bg_id": "int(11) NOT NULL DEFAULT 1",
+        "waypoints": "text NOT NULL",
+        "mobs": "text NOT NULL",
+        "npcs": "text NOT NULL"
+      }
+    },
+    "mob_template": {
+      "columns": {
+        "id": "int(11) NOT NULL",
+        "TYPE": "int(11) NOT NULL",
+        "NAME": "varchar(50) NOT NULL",
+        "hp": "int(11) NOT NULL",
+        "range_move": "smallint(6) NOT NULL",
+        "speed": "smallint(6) NOT NULL",
+        "dart_Type": "smallint(6) NOT NULL",
+        "percent_dame": "smallint(6) NOT NULL DEFAULT 5",
+        "percent_tiem_nang": "smallint(6) NOT NULL DEFAULT 50"
+      }
+    },
+    "napthe": {
+      "columns": {
+        "id": "int(11) NOT NULL AUTO_INCREMENT",
+        "user_nap": "varchar(100) NOT NULL",
+        "telco": "varchar(255) NOT NULL",
+        "serial": "varchar(255) NOT NULL",
+        "code": "varchar(255) NOT NULL",
+        "amount": "int(11) NOT NULL",
+        "status": "int(11) NOT NULL",
+        "request_id": "varchar(255) NOT NULL",
+        "created_at": "timestamp NULL DEFAULT current_timestamp()"
+      }
+    },
+    "notify": {
+      "columns": {
+        "id": "int(11) NOT NULL AUTO_INCREMENT",
+        "name": "text CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci NOT NULL",
+        "text": "text CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci NOT NULL"
+      }
+    },
+    "npc_template": {
+      "columns": {
+        "id": "int(11) NOT NULL",
+        "NAME": "varchar(50) NOT NULL",
+        "head": "int(11) NOT NULL",
+        "body": "int(11) NOT NULL",
+        "leg": "int(11) NOT NULL",
+        "avatar": "int(11) DEFAULT 0"
+      }
+    },
+    "part": {
+      "columns": {
+        "id": "int(11) NOT NULL",
+        "type": "int(11) NOT NULL",
+        "data": "text NOT NULL"
+      }
+    },
+    "payments": {
+      "columns": {
+        "id": "int(11) NOT NULL",
+        "name": "varchar(255) NOT NULL",
+        "refNo": "varchar(255) NOT NULL",
+        "date": "text NOT NULL",
+        "amount": "int(11) NOT NULL",
+        "status": "varchar(50) NOT NULL",
+        "bank": "varchar(50) NOT NULL"
+      }
+    },
+    "player": {
+      "columns": {
+        "id": "int(11) NOT NULL AUTO_INCREMENT",
+        "account_id": "int(11) DEFAULT NULL",
+        "name": "varchar(20) NOT NULL",
+        "head": "int(11) NOT NULL DEFAULT 102",
+        "gender": "int(11) NOT NULL",
+        "have_tennis_space_ship": "tinyint(1) DEFAULT 0",
+        "clan_id": "int(11) NOT NULL DEFAULT -1",
+        "data_inventory": "text NOT NULL",
+        "data_location": "text NOT NULL",
+        "data_point": "text NOT NULL",
+        "data_magic_tree": "text NOT NULL",
+        "items_body": "text NOT NULL",
+        "items_bag": "text NOT NULL",
+        "items_box": "text NOT NULL",
+        "items_box_lucky_round": "text NOT NULL",
+        "items_daban": "text NOT NULL",
+        "friends": "text NOT NULL",
+        "enemies": "text NOT NULL",
+        "data_intrinsic": "text NOT NULL",
+        "data_item_time": "text NOT NULL",
+        "data_task": "text NOT NULL",
+        "data_mabu_egg": "text NOT NULL",
+        "data_charm": "text NOT NULL",
+        "skills": "text NOT NULL",
+        "skills_shortcut": "text NOT NULL",
+        "pet": "text NOT NULL",
+        "data_black_ball": "text NOT NULL",
+        "data_side_task": "text NOT NULL",
+        "create_time": "timestamp NOT NULL DEFAULT current_timestamp()",
+        "notify": "text CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci DEFAULT NULL",
+        "baovetaikhoan": "varchar(1000) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci NOT NULL DEFAULT '[]'",
+        "captcha": "varchar(1000) NOT NULL DEFAULT '[]'",
+        "data_card": "varchar(10000) NOT NULL DEFAULT '[]'",
+        "lasttimepkcommeson": "bigint(20) NOT NULL DEFAULT 0",
+        "bandokhobau": "varchar(250) NOT NULL DEFAULT '[]'",
+        "doanhtrai": "bigint(20) NOT NULL DEFAULT 0",
+        "conduongrandoc": "varchar(255) NOT NULL DEFAULT '[]'",
+        "masterDoesNotAttack": "text NOT NULL DEFAULT 0",
+        "nhanthoivang": "varchar(200) NOT NULL DEFAULT '[]'",
+        "ruonggo": "varchar(255) NOT NULL DEFAULT '[]'",
+        "sieuthanthuy": "varchar(255) NOT NULL DEFAULT '[]'",
+        "vodaisinhtu": "varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '[]'",
+        "rongxuong": "bigint(20) NOT NULL DEFAULT 0",
+        "data_item_event": "varchar(1000) NOT NULL DEFAULT '[]'",
+        "data_luyentap": "text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '[]'",
+        "data_clan_task": "varchar(255) NOT NULL DEFAULT '[]'",
+        "data_vip": "text DEFAULT NULL",
+        "rank": "int(11) NOT NULL DEFAULT 0",
+        "data_achievement": "text NOT NULL DEFAULT '[]'",
+        "giftcode": "text NOT NULL DEFAULT ''",
+        "event_point": "int(11) NOT NULL DEFAULT 0",
+        "data_event": "text DEFAULT NULL",
+        "dataBadges": "text DEFAULT NULL",
+        "dataTaskBadges": "text DEFAULT NULL",
+        "firstTimeLogin": "timestamp NOT NULL DEFAULT current_timestamp()",
+        "BoughtSkill": "text DEFAULT NULL",
+        "LearnSkill": "text DEFAULT NULL",
+        "dailyGift": "text NOT NULL",
+        "power": "bigint(20) NOT NULL DEFAULT 2000",
+        "pet_egg": "text DEFAULT NULL"
+      }
+    },
+    "player_power_path": {
+      "columns": {
+        "player_id": "bigint(20) NOT NULL",
+        "path": "varchar(16) NOT NULL",
+        "tier": "tinyint(4) NOT NULL",
+        "balance_version": "varchar(48) NOT NULL",
+        "explosion_ready_at": "bigint(20) NOT NULL DEFAULT 0",
+        "monkey_ready_at": "bigint(20) NOT NULL DEFAULT 0",
+        "extra_cooldowns": "text DEFAULT NULL",
+        "mentor_pending": "tinyint(4) NOT NULL DEFAULT 0",
+        "mentor_trial": "tinyint(4) NOT NULL DEFAULT 0"
+      }
+    },
+    "posts": {
+      "columns": {
+        "id": "int(11) NOT NULL AUTO_INCREMENT",
+        "title": "varchar(255) NOT NULL",
+        "description": "longtext NOT NULL",
+        "category": "varchar(50) DEFAULT NULL",
+        "created_at": "timestamp NULL DEFAULT current_timestamp()"
+      }
+    },
+    "power_v2_migrations": {
+      "columns": {
+        "id": "varchar(64) NOT NULL",
+        "applied_at": "timestamp NOT NULL DEFAULT current_timestamp()"
+      }
+    },
+    "radar": {
+      "columns": {
+        "id": "int(11) NOT NULL",
+        "iconId": "int(11) DEFAULT 0",
+        "rank": "tinyint(4) DEFAULT 0",
+        "max": "int(11) DEFAULT 60",
+        "type": "int(11) DEFAULT 0",
+        "mob_id": "int(11) DEFAULT 1",
+        "body": "varchar(500) DEFAULT '[]'",
+        "name": "varchar(500) DEFAULT ''",
+        "info": "varchar(2000) DEFAULT ''",
+        "options": "varchar(2000) DEFAULT '[]'",
+        "require": "int(11) DEFAULT -1",
+        "require_level": "int(11) DEFAULT 0",
+        "aura_id": "smallint(6) DEFAULT -1"
+      }
+    },
+    "settings": {
+      "columns": {
+        "Title": "varchar(100) DEFAULT 'Nguyen Duc Kien'",
+        "Description": "longtext DEFAULT NULL",
+        "Keywords": "longtext DEFAULT NULL",
+        "SiteKey": "varchar(100) DEFAULT NULL",
+        "SecretKey": "varchar(100) DEFAULT NULL",
+        "ServerName": "varchar(100) DEFAULT NULL",
+        "Fanpage": "varchar(100) DEFAULT NULL",
+        "Group": "varchar(100) DEFAULT NULL",
+        "Zalo": "varchar(100) DEFAULT NULL",
+        "EmailSupport": "varchar(50) DEFAULT NULL",
+        "AccountBank": "varchar(50) DEFAULT NULL",
+        "PasswordBank": "varchar(50) DEFAULT NULL",
+        "NumberBank": "int(11) DEFAULT NULL",
+        "NameBank": "varchar(50) DEFAULT NULL",
+        "Android": "varchar(50) DEFAULT NULL",
+        "Windows": "varchar(50) DEFAULT NULL",
+        "IPhone": "varchar(50) DEFAULT NULL",
+        "Java": "varchar(50) DEFAULT NULL"
+      }
+    },
+    "shop": {
+      "columns": {
+        "id": "int(11) NOT NULL AUTO_INCREMENT",
+        "npc_id": "int(11) NOT NULL",
+        "tag_name": "varchar(50) DEFAULT NULL",
+        "type_shop": "int(11) DEFAULT NULL"
+      }
+    },
+    "shop_ky_gui": {
+      "columns": {
+        "id": "int(11) NOT NULL",
+        "player_id": "int(11) NOT NULL",
+        "tab": "int(11) NOT NULL",
+        "item_id": "int(11) NOT NULL",
+        "gold": "int(11) NOT NULL",
+        "gem": "int(11) NOT NULL",
+        "quantity": "int(11) NOT NULL",
+        "itemOption": "text NOT NULL",
+        "isUpTop": "int(11) NOT NULL",
+        "isBuy": "int(11) NOT NULL"
+      }
+    },
+    "side_task_template": {
+      "columns": {
+        "id": "int(11) NOT NULL",
+        "NAME": "varchar(255) NOT NULL",
+        "max_count_lv1": "varchar(255) NOT NULL",
+        "max_count_lv2": "varchar(255) NOT NULL",
+        "max_count_lv3": "varchar(255) NOT NULL",
+        "max_count_lv4": "varchar(255) NOT NULL",
+        "max_count_lv5": "varchar(255) NOT NULL"
+      }
+    },
+    "skill_template": {
+      "columns": {
+        "nclass_id": "int(11) NOT NULL",
+        "id": "int(11) NOT NULL",
+        "NAME": "varchar(50) NOT NULL",
+        "max_point": "smallint(6) NOT NULL DEFAULT 7",
+        "mana_use_type": "smallint(6) NOT NULL",
+        "TYPE": "smallint(6) NOT NULL",
+        "icon_id": "int(11) NOT NULL",
+        "dam_info": "varchar(255) NOT NULL",
+        "slot": "int(11) NOT NULL",
+        "skills": "text NOT NULL"
+      }
+    },
+    "super_rank": {
+      "columns": {
+        "id": "int(11) NOT NULL AUTO_INCREMENT",
+        "player_id": "int(11) NOT NULL",
+        "name": "text NOT NULL",
+        "rank": "int(11) NOT NULL",
+        "last_pk_time": "bigint(20) NOT NULL",
+        "last_reward_time": "bigint(20) NOT NULL",
+        "ticket": "int(11) NOT NULL",
+        "win": "int(11) NOT NULL",
+        "lose": "int(11) NOT NULL",
+        "history": "text NOT NULL",
+        "info": "text NOT NULL"
+      }
+    },
+    "tab_shop": {
+      "columns": {
+        "id": "int(11) NOT NULL AUTO_INCREMENT",
+        "shop_id": "int(11) NOT NULL",
+        "NAME": "varchar(50) NOT NULL"
+      }
+    },
+    "task_badges_template": {
+      "columns": {
+        "id": "int(11) NOT NULL AUTO_INCREMENT",
+        "NAME": "varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL",
+        "maxCount": "int(11) NOT NULL DEFAULT 0",
+        "idBadgesReward": "int(11) NOT NULL DEFAULT -1"
+      }
+    },
+    "task_main_template": {
+      "columns": {
+        "id": "int(11) NOT NULL",
+        "NAME": "varchar(255) NOT NULL",
+        "detail": "varchar(500) NOT NULL"
+      }
+    },
+    "task_sub_template": {
+      "columns": {
+        "task_main_id": "int(11) NOT NULL",
+        "NAME": "varchar(255) NOT NULL",
+        "max_count": "int(11) NOT NULL DEFAULT -1",
+        "notify": "varchar(255) NOT NULL DEFAULT ''",
+        "npc_id": "int(11) NOT NULL DEFAULT -1",
+        "map": "int(11) NOT NULL",
+        "NguyenTanTaiPro": "int(11) NOT NULL AUTO_INCREMENT"
+      }
+    },
+    "web_audit_logs": {
+      "columns": {
+        "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+        "actor_game_account_id": "int(11) DEFAULT NULL",
+        "actor_type": "enum('user','admin','system','payment_provider','game_server') NOT NULL",
+        "action": "varchar(100) NOT NULL",
+        "target_type": "varchar(48) DEFAULT NULL",
+        "target_id": "varchar(80) DEFAULT NULL",
+        "request_id": "varchar(64) DEFAULT NULL",
+        "ip_address": "varchar(45) DEFAULT NULL",
+        "details_json": "longtext DEFAULT NULL",
+        "created_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3)"
+      }
+    },
+    "web_bank_transactions": {
+      "columns": {
+        "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+        "payment_method_id": "bigint(20) unsigned DEFAULT NULL",
+        "source_provider": "varchar(50) NOT NULL",
+        "source_transaction_key": "varchar(160) NOT NULL",
+        "bank_reference": "varchar(160) DEFAULT NULL",
+        "direction": "enum('credit','debit') NOT NULL",
+        "amount_vnd": "bigint(20) unsigned NOT NULL",
+        "transfer_content": "varchar(255) DEFAULT NULL",
+        "transaction_at": "datetime(3) NOT NULL",
+        "verification_status": "enum('manual_pending','verified','rejected') NOT NULL DEFAULT 'manual_pending'",
+        "created_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3)"
+      }
+    },
+    "web_delivery_attempts": {
+      "columns": {
+        "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+        "delivery_id": "bigint(20) unsigned NOT NULL",
+        "request_id": "varchar(80) NOT NULL",
+        "attempt_number": "int(10) unsigned NOT NULL",
+        "result": "enum('sent','acknowledged','retryable_error','terminal_error','timeout') NOT NULL DEFAULT 'sent'",
+        "server_response_code": "varchar(120) DEFAULT NULL",
+        "created_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3)",
+        "finished_at": "datetime(3) DEFAULT NULL"
+      }
+    },
+    "web_game_delivery_receipts": {
+      "columns": {
+        "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+        "delivery_key": "varchar(80) NOT NULL",
+        "game_account_id": "int(11) NOT NULL",
+        "game_player_id": "int(11) DEFAULT NULL",
+        "reward_code": "varchar(64) NOT NULL",
+        "game_item_template_id": "int(11) DEFAULT NULL",
+        "quantity": "bigint(20) unsigned NOT NULL",
+        "status": "enum('reserved','applied','failed') NOT NULL DEFAULT 'reserved'",
+        "result_code": "varchar(120) DEFAULT NULL",
+        "reserved_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3)",
+        "applied_at": "datetime(3) DEFAULT NULL"
+      }
+    },
+    "web_giftcode_redemptions": {
+      "columns": {
+        "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+        "request_key": "varchar(80) NOT NULL",
+        "game_account_id": "int(11) NOT NULL",
+        "game_player_id": "int(11) DEFAULT NULL",
+        "legacy_giftcode_id": "int(11) DEFAULT NULL",
+        "code_sha256": "char(64) NOT NULL",
+        "code_masked": "varchar(32) DEFAULT NULL",
+        "success_dedupe_key": "char(64) DEFAULT NULL",
+        "status": "enum('pending','succeeded','rejected','error') NOT NULL DEFAULT 'pending'",
+        "result_code": "varchar(100) DEFAULT NULL",
+        "reward_summary_json": "longtext DEFAULT NULL",
+        "created_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3)",
+        "finished_at": "datetime(3) DEFAULT NULL"
+      }
+    },
+    "web_login_attempts": {
+      "columns": {
+        "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+        "game_account_id": "int(11) DEFAULT NULL",
+        "attempted_username": "varchar(20) DEFAULT NULL",
+        "ip_address": "varchar(45) DEFAULT NULL",
+        "success": "tinyint(1) NOT NULL DEFAULT 0",
+        "result_code": "varchar(40) NOT NULL DEFAULT 'unknown'",
+        "occurred_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3)"
+      }
+    },
+    "web_order_items": {
+      "columns": {
+        "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+        "order_id": "bigint(20) unsigned NOT NULL",
+        "product_id": "bigint(20) unsigned NOT NULL",
+        "sku_snapshot": "varchar(64) NOT NULL",
+        "name_snapshot": "varchar(180) NOT NULL",
+        "unit_price_vnd": "bigint(20) unsigned NOT NULL",
+        "quantity": "int(10) unsigned NOT NULL",
+        "line_total_vnd": "bigint(20) unsigned NOT NULL",
+        "created_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3)"
+      }
+    },
+    "web_order_rewards": {
+      "columns": {
+        "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+        "order_item_id": "bigint(20) unsigned NOT NULL",
+        "reward_code_snapshot": "varchar(64) NOT NULL",
+        "game_item_template_id_snapshot": "int(11) DEFAULT NULL",
+        "quantity_snapshot": "bigint(20) unsigned NOT NULL",
+        "target_type_snapshot": "enum('account','player') NOT NULL",
+        "item_options_snapshot_json": "longtext DEFAULT NULL",
+        "created_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3)"
+      }
+    },
+    "web_orders": {
+      "columns": {
+        "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+        "order_code": "varchar(48) NOT NULL",
+        "game_account_id": "int(11) NOT NULL",
+        "game_player_id": "int(11) DEFAULT NULL",
+        "total_vnd": "bigint(20) unsigned NOT NULL",
+        "status": "enum('pending_payment','paid','pending_delivery','completed','expired','cancelled','failed','refund_pending','refunded') NOT NULL DEFAULT 'pending_payment'",
+        "expires_at": "datetime(3) NOT NULL",
+        "paid_at": "datetime(3) DEFAULT NULL",
+        "completed_at": "datetime(3) DEFAULT NULL",
+        "cancelled_at": "datetime(3) DEFAULT NULL",
+        "notes_internal": "varchar(500) DEFAULT NULL",
+        "version": "int(10) unsigned NOT NULL DEFAULT 0",
+        "created_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3)",
+        "updated_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3) ON UPDATE current_timestamp(3)"
+      }
+    },
+    "web_payment_attempts": {
+      "columns": {
+        "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+        "order_id": "bigint(20) unsigned NOT NULL",
+        "payment_method_id": "bigint(20) unsigned NOT NULL",
+        "attempt_code": "varchar(48) NOT NULL",
+        "transfer_content": "varchar(80) NOT NULL",
+        "expected_amount_vnd": "bigint(20) unsigned NOT NULL",
+        "bank_code_snapshot": "varchar(30) NOT NULL",
+        "bank_account_number_snapshot": "varchar(40) NOT NULL",
+        "bank_account_name_snapshot": "varchar(150) NOT NULL",
+        "qr_payload": "text DEFAULT NULL",
+        "status": "enum('created','waiting','matched','expired','failed','cancelled') NOT NULL DEFAULT 'created'",
+        "expires_at": "datetime(3) NOT NULL",
+        "matched_at": "datetime(3) DEFAULT NULL",
+        "created_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3)",
+        "updated_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3) ON UPDATE current_timestamp(3)"
+      }
+    },
+    "web_payment_events": {
+      "columns": {
+        "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+        "provider_code": "varchar(50) NOT NULL",
+        "event_key": "varchar(160) NOT NULL",
+        "event_type": "varchar(80) NOT NULL",
+        "external_reference": "varchar(160) DEFAULT NULL",
+        "signature_valid": "tinyint(1) NOT NULL DEFAULT 0",
+        "processing_status": "enum('received','verified','processed','ignored','rejected','error') NOT NULL DEFAULT 'received'",
+        "safe_payload_json": "longtext DEFAULT NULL",
+        "payload_sha256": "char(64) DEFAULT NULL",
+        "error_code": "varchar(100) DEFAULT NULL",
+        "received_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3)",
+        "processed_at": "datetime(3) DEFAULT NULL"
+      }
+    },
+    "web_payment_matches": {
+      "columns": {
+        "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+        "order_id": "bigint(20) unsigned NOT NULL",
+        "payment_attempt_id": "bigint(20) unsigned NOT NULL",
+        "bank_transaction_id": "bigint(20) unsigned NOT NULL",
+        "matched_amount_vnd": "bigint(20) unsigned NOT NULL",
+        "match_method": "enum('automatic','manual') NOT NULL",
+        "match_status": "enum('pending_review','confirmed','rejected') NOT NULL DEFAULT 'pending_review'",
+        "reviewed_by_game_account_id": "int(11) DEFAULT NULL",
+        "review_notes": "varchar(500) DEFAULT NULL",
+        "matched_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3)",
+        "reviewed_at": "datetime(3) DEFAULT NULL"
+      }
+    },
+    "web_payment_methods": {
+      "columns": {
+        "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+        "code": "varchar(40) NOT NULL",
+        "display_name": "varchar(100) NOT NULL",
+        "bank_code": "varchar(30) NOT NULL",
+        "bank_bin": "varchar(12) DEFAULT NULL",
+        "bank_account_number": "varchar(40) NOT NULL",
+        "bank_account_name": "varchar(150) NOT NULL",
+        "verification_mode": "enum('manual','trusted_provider') NOT NULL DEFAULT 'manual'",
+        "provider_code": "varchar(50) DEFAULT NULL",
+        "is_active": "tinyint(1) NOT NULL DEFAULT 0",
+        "sort_order": "int(11) NOT NULL DEFAULT 0",
+        "created_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3)",
+        "updated_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3) ON UPDATE current_timestamp(3)"
+      }
+    },
+    "web_product_rewards": {
+      "columns": {
+        "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+        "product_id": "bigint(20) unsigned NOT NULL",
+        "reward_code": "varchar(64) NOT NULL",
+        "game_item_template_id": "int(11) DEFAULT NULL",
+        "quantity": "bigint(20) unsigned NOT NULL",
+        "target_type": "enum('account','player') NOT NULL DEFAULT 'player'",
+        "item_options_json": "longtext DEFAULT NULL",
+        "sort_order": "int(11) NOT NULL DEFAULT 0",
+        "created_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3)"
+      }
+    },
+    "web_products": {
+      "columns": {
+        "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+        "sku": "varchar(64) NOT NULL",
+        "name": "varchar(180) NOT NULL",
+        "description": "text DEFAULT NULL",
+        "price_vnd": "bigint(20) unsigned NOT NULL",
+        "max_quantity_per_order": "int(10) unsigned NOT NULL DEFAULT 1",
+        "status": "enum('draft','active','hidden','archived') NOT NULL DEFAULT 'draft'",
+        "sort_order": "int(11) NOT NULL DEFAULT 0",
+        "starts_at": "datetime(3) DEFAULT NULL",
+        "ends_at": "datetime(3) DEFAULT NULL",
+        "revision": "int(10) unsigned NOT NULL DEFAULT 1",
+        "created_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3)",
+        "updated_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3) ON UPDATE current_timestamp(3)"
+      }
+    },
+    "web_refunds": {
+      "columns": {
+        "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+        "order_id": "bigint(20) unsigned NOT NULL",
+        "bank_transaction_id": "bigint(20) unsigned DEFAULT NULL",
+        "refund_code": "varchar(64) NOT NULL",
+        "amount_vnd": "bigint(20) unsigned NOT NULL",
+        "status": "enum('requested','reviewing','approved','processing','completed','rejected','failed') NOT NULL DEFAULT 'requested'",
+        "reason_code": "varchar(80) NOT NULL",
+        "reason_details": "varchar(500) DEFAULT NULL",
+        "external_refund_reference": "varchar(160) DEFAULT NULL",
+        "reviewed_by_game_account_id": "int(11) DEFAULT NULL",
+        "requested_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3)",
+        "completed_at": "datetime(3) DEFAULT NULL"
+      }
+    },
+    "web_reward_deliveries": {
+      "columns": {
+        "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+        "order_reward_id": "bigint(20) unsigned NOT NULL",
+        "game_account_id": "int(11) NOT NULL",
+        "game_player_id": "int(11) DEFAULT NULL",
+        "delivery_key": "varchar(80) NOT NULL",
+        "status": "enum('pending','processing','retry','delivered','failed','cancelled') NOT NULL DEFAULT 'pending'",
+        "attempt_count": "int(10) unsigned NOT NULL DEFAULT 0",
+        "next_retry_at": "datetime(3) DEFAULT NULL",
+        "last_error_code": "varchar(120) DEFAULT NULL",
+        "game_receipt_id": "varchar(120) DEFAULT NULL",
+        "created_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3)",
+        "updated_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3) ON UPDATE current_timestamp(3)",
+        "delivered_at": "datetime(3) DEFAULT NULL"
+      }
+    },
+    "web_sessions": {
+      "columns": {
+        "id": "varchar(255) NOT NULL",
+        "user_id": "bigint(20) unsigned DEFAULT NULL",
+        "ip_address": "varchar(45) DEFAULT NULL",
+        "user_agent": "text DEFAULT NULL",
+        "payload": "longtext NOT NULL",
+        "last_activity": "int(10) unsigned NOT NULL"
+      }
+    },
+    "web_users": {
+      "columns": {
+        "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+        "game_account_id": "int(11) NOT NULL",
+        "display_name": "varchar(60) DEFAULT NULL",
+        "web_role": "enum('member','moderator','content_admin') NOT NULL DEFAULT 'member'",
+        "web_status": "enum('active','muted','banned') NOT NULL DEFAULT 'active'",
+        "last_login_at": "datetime(3) DEFAULT NULL",
+        "created_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3)",
+        "updated_at": "datetime(3) NOT NULL DEFAULT current_timestamp(3) ON UPDATE current_timestamp(3)"
+      }
+    }
+  }
+}

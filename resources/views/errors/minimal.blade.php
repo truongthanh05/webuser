@@ -1,0 +1,2 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>@yield('title') — NROVIPXYZ</title>@vite(['resources/css/app.css'])</head><body class="portal-v2"><main class="container narrow content-shell empty-state"><h1>@yield('title')</h1><p>Vui lòng thử lại sau.</p><a class="button primary" href="{{ url('/') }}">Trang chủ</a></main></body></html>
