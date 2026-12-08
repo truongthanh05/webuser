@@ -30,12 +30,12 @@ class GuideContentTest extends TestCase
     {
         $repository = app(GuideRepository::class);
         $articles = $repository->all();
-        $this->assertCount(24, $articles);
-        $this->assertCount(24, $articles->pluck('slug')->unique());
+        $this->assertCount(25, $articles);
+        $this->assertCount(25, $articles->pluck('slug')->unique());
         foreach ($articles as $article) {
             $this->assertFileExists(public_path('images/game/'.$article['image']));
             $this->assertTrue($repository->categories()->has($article['category']));
-            $this->assertSame('2026-12-07', $article['updated_at']);
+            $this->assertSame($article['id'] === 25 ? '2026-12-08' : '2026-12-07', $article['updated_at']);
             $rendered = $repository->render($article['markdown']);
             if ($article['id'] !== 16) { $this->assertNotEmpty($rendered['toc']); }
             preg_match_all('~href="/cam-nang/([^"#?]+)~', $rendered['html'], $links);
@@ -60,7 +60,7 @@ class GuideContentTest extends TestCase
             $this->get('/cam-nang/'.$slug)->assertOk()->assertSee($content)->assertSee('07/12/2026');
             $this->assertGuest();
         }
-        $this->get('/cam-nang?category=bang-hoi')->assertOk()->assertSee('3 bài viết');
+        $this->get('/cam-nang?category=bang-hoi')->assertOk()->assertSee('4 bài viết');
         $this->get('/cam-nang?q=Huyet+An+Gohan')->assertOk()->assertSee('Đệ Gohan');
         $this->get('/cam-nang?q=phap+ban+khong+ton+tai')->assertOk()->assertSee('Chưa tìm thấy bài phù hợp');
         $this->get('/hoi-dap')->assertOk()->assertSee('24 câu hỏi')->assertSee('Chân Mệnh')->assertSee('Bản Đồ Kho Báu');

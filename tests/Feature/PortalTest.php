@@ -21,7 +21,7 @@ class PortalTest extends TestCase
     public function test_all_updated_articles_render_with_valid_toc_and_no_private_appendix(): void
     {
         $repository = app(GuideRepository::class);
-        $this->assertCount(24, $repository->all());
+        $this->assertCount(25, $repository->all());
         foreach ($repository->all() as $article) {
             $this->get('/cam-nang/'.$article['slug'])->assertOk()->assertSee($article['title'])->assertDontSee('SRC_NRO/src/')->assertDontSee('Phụ lục dành cho chủ server');
             $rendered = $repository->render($article['markdown']);

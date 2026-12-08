@@ -65,14 +65,14 @@ try {
     await cdp('Page.enable'); await cdp('Runtime.enable'); await cdp('Network.enable'); await cdp('Log.enable');
     await viewport(1440, 1000);
     await navigate('/');
-    assert.equal(await evaluate('document.querySelectorAll(".article-row").length'), 24);
+    assert.equal(await evaluate('document.querySelectorAll(".article-row").length'), 25);
     assert.equal(await evaluate('document.querySelector(".portal-banner-art").naturalWidth > 0'), true);
     await evaluate('Promise.all([...document.querySelectorAll(".game-icon-frame img")].map(i=>{i.loading="eager";return i.decode()}))');
     assert.equal(await evaluate('[...document.querySelectorAll(".game-icon-frame img")].every(i=>i.complete && i.naturalWidth>0)'), true);
     assert.equal(await evaluate('document.querySelectorAll(".platform-button").length'), 3);
     await checkWidth('desktop home');
     await screenshot('home-desktop.png', true);
-    checks.push('Desktop compact forum, 24 articles, copied game icons, 3 platform download buttons and original banner');
+    checks.push('Desktop compact forum, 25 articles, copied game icons, 3 platform download buttons and original banner');
     await evaluate('document.querySelector("[data-support-open]").click()');
     assert.equal(await evaluate('document.querySelector("dialog").open'), true);
     await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });

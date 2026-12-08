@@ -34,6 +34,7 @@ return [
         [22, 'doanh-trai', 'Đi phó bản Doanh Trại', 'bang-hoi', 'Điều kiện vào cửa · Năm lượt mở chung mỗi bang mỗi ngày.', 'Mới cập nhật', false],
         [23, 'ban-do-kho-bau', 'Đi phó bản Bản Đồ Kho Báu', 'bang-hoi', '110 cấp · Ba lượt mới mỗi người/ngày · EXP, thỏi và Capsule.', 'Mới cập nhật', false],
         [24, 'ngoc-rong-dieu-uoc', 'Ngọc Rồng và điều ước', 'tien-ich', 'Rồng thường 1 sao · Hai trang điều ước · Giới hạn và thời gian.', 'Mới cập nhật', false],
+        [25, 'ngoc-rong-sao-den', 'Ngọc Rồng Sao Đen', 'bang-hoi', '20:00–21:00 hằng ngày · Giữ ngọc 5 phút · Thưởng 22 giờ.', 'Mới cập nhật', false, '2026-12-08'],
         [15, 'tien-ich-giao-dich-npc', 'Tra NPC, tuyến đi map & nguyên liệu', 'tien-ich', 'Tìm đúng NPC · Phân biệt đá/Capsule · Giao dịch và đồ đệ.', null, false],
         [16, 'cau-hoi-thuong-gap', 'Câu hỏi thường gặp', 'hoi-dap', '24 giải đáp về cơ chế mới và những điều dễ nhầm.', null, false],
     ],
