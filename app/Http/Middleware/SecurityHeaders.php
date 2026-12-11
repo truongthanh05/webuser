@@ -17,7 +17,7 @@ class SecurityHeaders
         if ($request->routeIs('login*', 'account*', 'logout') || $request->attributes->has('game_profile') || $response->getStatusCode() >= 400) {
             $response->headers->set('Cache-Control', 'private, no-store, max-age=0');
         }
-        $response->headers->set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'");
+        $response->headers->set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://vietqr.app; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'");
         if ($request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000');
         }

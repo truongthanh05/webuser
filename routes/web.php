@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PortalController::class, 'home'])->name('home');
@@ -21,10 +22,14 @@ Route::middleware('guest')->group(function () {
 });
 Route::middleware('auth')->group(function () {
     Route::get('/tai-khoan', [AccountController::class, 'dashboard'])->name('account');
-    Route::get('/tai-khoan/doi-mat-khau', [AccountController::class, 'passwordForm'])->name('account.password');
-    Route::post('/tai-khoan/doi-mat-khau', [AccountController::class, 'changePassword'])->middleware('throttle:5,1')->name('account.password.update');
     Route::get('/tai-khoan/lich-su', [AccountController::class, 'history'])->name('account.history');
-    Route::get('/tai-khoan/donate', [AccountController::class, 'feature'])->name('account.donate');
+    Route::get('/tai-khoan/donate', [PaymentController::class, 'page'])->name('account.donate');
     Route::get('/tai-khoan/giftcode', [AccountController::class, 'feature'])->name('account.giftcode');
+    Route::post('/tai-khoan/donate', [PaymentController::class, 'create'])->middleware('throttle:5,1')->name('payments.create');
+    Route::get('/tai-khoan/donate/{id}', [PaymentController::class, 'order'])->whereNumber('id')->middleware('throttle:30,1')->name('payments.order');
+    Route::post('/tai-khoan/donate/{id}/huy', [PaymentController::class, 'cancel'])->whereNumber('id')->middleware('throttle:5,1')->name('payments.cancel');
+    Route::post('/tai-khoan/doi-coin', [PaymentController::class, 'exchange'])->middleware('throttle:10,1')->name('payments.exchange');
     Route::post('/dang-xuat', [AccountController::class, 'logout'])->name('logout');
 });
+Route::get('/top-nap', [PaymentController::class, 'top'])->name('payments.top');
+Route::post('/api/webhooks/sepay', [PaymentController::class, 'webhook'])->middleware('throttle:120,1')->name('payments.webhook');
