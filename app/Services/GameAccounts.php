@@ -59,7 +59,14 @@ class GameAccounts
             'donate' => ['web_orders', ['id', 'order_code', 'total_vnd', 'status', 'created_at']],
             'giftcode' => ['web_giftcode_redemptions', ['id', 'code_masked', 'status', 'created_at']],
         };
-        try { return DB::table($table)->where('game_account_id', $accountId)->orderByDesc('id')->select($columns)->paginate(10, ['*'], 'page', $page)->withQueryString(); }
+        try {
+            $query=DB::table($table)->where($table.'.game_account_id', $accountId);
+            if ($kind==='donate' && \Illuminate\Support\Facades\Schema::hasTable('web_order_finance')) {
+                $query->leftJoin('web_order_finance as finance','finance.order_id','=','web_orders.id')
+                    ->where(fn($q)=>$q->whereNull('finance.kind')->orWhere('finance.kind','deposit'));
+            }
+            return $query->orderByDesc($table.'.id')->select(array_map(fn($c)=>$table.'.'.$c,$columns))->paginate(10, ['*'], 'page', $page)->withQueryString();
+        }
         catch (\Illuminate\Database\QueryException) { return new LengthAwarePaginator([], 0, 10, $page, ['path' => $path, 'query' => ['type' => $kind]]); }
     }
 }

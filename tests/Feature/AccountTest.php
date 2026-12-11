@@ -31,7 +31,7 @@ class AccountTest extends TestCase
         $this->assertArrayNotHasKey('password', Auth::user()->toArray());
         $this->assertArrayNotHasKey('is_admin', Auth::user()->toArray());
         $this->assertStringNotContainsString('fixture-password', serialize(session()->all()));
-        $this->get('/tai-khoan')->assertOk()->assertSee('Chiến binh')->assertSee('Donate chuyển khoản')->assertSee('Giftcode');
+        $this->get('/tai-khoan')->assertOk()->assertSee('Chiến binh')->assertSee('Nạp Coin')->assertSee('Giftcode');
     }
 
     public function test_wrong_credentials_and_sql_injection_do_not_log_in(): void
@@ -76,13 +76,13 @@ class AccountTest extends TestCase
     public function test_guests_read_public_content_but_cannot_open_donate_or_giftcode(): void
     {
         foreach (['/', '/dien-dan', '/cam-nang', '/cam-nang/chuyen-sinh'] as $path) { $this->get($path)->assertOk(); }
-        foreach (['/tai-khoan', '/tai-khoan/donate', '/tai-khoan/giftcode', '/tai-khoan/lich-su', '/tai-khoan/doi-mat-khau'] as $path) { $this->get($path)->assertRedirect('/dang-nhap'); }
+        foreach (['/tai-khoan', '/tai-khoan/donate', '/tai-khoan/giftcode', '/tai-khoan/lich-su'] as $path) { $this->get($path)->assertRedirect('/dang-nhap'); }
         $this->get('/dang-ky')->assertNotFound();
         $this->post('/dang-ky')->assertNotFound();
         $this->signIn();
-        $this->get('/tai-khoan/donate')->assertOk()->assertSee('Sắp mở');
+        $this->get('/tai-khoan/donate')->assertStatus(503)->assertSee('Thanh toán đang bảo trì');
         $this->get('/tai-khoan/giftcode')->assertOk()->assertSee('Sắp mở');
-        $this->post('/tai-khoan/donate')->assertStatus(405);
+        $this->post('/tai-khoan/donate')->assertSessionHasErrors('amount');
         $this->post('/tai-khoan/giftcode')->assertStatus(405);
         $this->assertDatabaseCount('web_orders', 0);
     }
@@ -100,29 +100,22 @@ class AccountTest extends TestCase
         $this->get('/tai-khoan/lich-su')->assertOk()->assertSee('127.0.0.11')->assertDontSee('127.0.0.22');
     }
 
-    public function test_password_change_updates_existing_account_and_invalidates_old_session(): void
+    public function test_password_change_is_hidden_and_routes_are_disabled(): void
     {
         $this->signIn();
-        $oldStamp = session('account_password_stamp');
-        $guardKey = Auth::guard()->getName();
-        $this->post('/tai-khoan/doi-mat-khau', ['current_password' => 'fixture-password', 'password' => 'new-password', 'password_confirmation' => 'new-password'])->assertRedirect('/dang-nhap')->assertSessionHas('status');
-        $this->assertDatabaseHas('account', ['id' => 11, 'password' => 'new-password']);
-        $this->assertGuest();
-        $this->withSession([$guardKey => 11, 'account_password_stamp' => $oldStamp]);
-        Auth::guard()->forgetUser();
-        $this->get('/tai-khoan')->assertRedirect('/dang-nhap');
-        $this->assertGuest();
-        $this->signIn('player-one', 'new-password');
+        $this->get('/tai-khoan')->assertOk()->assertDontSee('??i m?t kh?u');
+        $this->get('/tai-khoan/doi-mat-khau')->assertNotFound();
+        $this->post('/tai-khoan/doi-mat-khau', ['password'=>'replacement'])->assertNotFound();
+        $this->assertDatabaseHas('account', ['id'=>11,'password'=>'fixture-password']);
     }
 
-    public function test_wrong_old_password_online_game_and_mismatched_confirmation_do_not_change_password(): void
+    public function test_donate_history_never_labels_coin_exchange_as_bank_money(): void
     {
+        Schema::create('web_order_finance',function(\Illuminate\Database\Schema\Blueprint $t){$t->unsignedBigInteger('order_id');$t->string('kind');});
+        $id=DB::table('web_orders')->insertGetId(['order_code'=>'COIN-EXCHANGE-ONLY','game_account_id'=>11,'total_vnd'=>10000,'expires_at'=>now()->addHour()]);
+        DB::table('web_order_finance')->insert(['order_id'=>$id,'kind'=>'exchange']);
         $this->signIn();
-        $this->post('/tai-khoan/doi-mat-khau', ['current_password' => 'wrong', 'password' => 'new-pass', 'password_confirmation' => 'new-pass'])->assertSessionHasErrors('current_password');
-        $this->post('/tai-khoan/doi-mat-khau', ['current_password' => 'fixture-password', 'password' => 'new-pass', 'password_confirmation' => 'mismatch'])->assertSessionHasErrors('password');
-        DB::table('account')->where('id', 11)->update(['last_time_login' => '2026-11-21 12:00:00', 'last_time_logout' => '2026-11-21 11:00:00']);
-        $this->post('/tai-khoan/doi-mat-khau', ['current_password' => 'fixture-password', 'password' => 'new-pass', 'password_confirmation' => 'new-pass'])->assertSessionHasErrors('current_password');
-        $this->assertDatabaseHas('account', ['id' => 11, 'password' => 'fixture-password']);
+        $this->get('/tai-khoan/lich-su?type=donate')->assertOk()->assertDontSee('COIN-EXCHANGE-ONLY');
     }
 
     public function test_public_articles_still_work_if_a_previous_login_loses_database_access(): void

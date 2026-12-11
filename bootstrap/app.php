@@ -12,6 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->preventRequestForgery(except: ['api/webhooks/sepay']);
         $middleware->appendToGroup('web', \App\Http\Middleware\CheckGameAccount::class);
         $middleware->prependToPriorityList(before: \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, prepend: \App\Http\Middleware\CheckGameAccount::class);
         $middleware->redirectGuestsTo(fn () => route('login'));
