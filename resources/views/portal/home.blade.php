@@ -21,8 +21,8 @@
             <button type="button" data-support-open><x-icon name="chat"/>Liên hệ</button>
         @endauth
     </div>
-    <p><a href="{{ route('payments.top') }}">Top 10 nạp</a></p><section class="forum-board" aria-label="Diễn đàn thông tin">
-        <nav class="forum-tabs" aria-label="Mục diễn đàn"><a class="active" href="{{ route('home') }}"><x-icon name="book"/>Diễn đàn</a><button type="button" data-support-open><x-icon name="chat"/>Góp ý</button><button type="button" data-support-open><x-icon name="help"/>Báo lỗi</button></nav>
+    <section id="forum-board" class="forum-board" aria-label="Diễn đàn thông tin">
+        <x-forum-tabs active="forum"/>
         <div class="board-tools"><span>CẨM NANG GAME <small>· <x-content-date/></small></span><form action="{{ route('guides') }}" method="get" role="search"><label><x-icon name="search"/><span class="sr-only">Tìm hướng dẫn</span><input name="q" type="search" maxlength="120" placeholder="Tìm hướng dẫn…"></label><button type="submit" class="sr-only">Tìm</button></form></div>
         @foreach($articles as $article)<x-article-row :article="$article"/>@endforeach
     </section>

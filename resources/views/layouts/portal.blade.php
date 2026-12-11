@@ -16,8 +16,8 @@
     <link rel="canonical" href="{{ request()->routeIs('forum') ? route('guides') : url()->current() }}">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-<link rel="stylesheet" href="{{ asset('payments.css') }}">
-@if(request()->routeIs('account.donate'))<script src="{{ asset('payments.js') }}" defer></script>@endif
+<link rel="stylesheet" href="{{ asset('payments.css') }}?v={{ filemtime(public_path('payments.css')) }}">
+@if(request()->routeIs('account.donate'))<script src="{{ asset('payments.js') }}?v={{ filemtime(public_path('payments.js')) }}" defer></script>@endif
 </head>
 <body class="portal-v2">
 <a href="#main" class="skip-link">Đến nội dung chính</a>

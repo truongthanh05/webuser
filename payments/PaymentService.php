@@ -342,19 +342,25 @@ final class PaymentService {
     }
     public function report(array $filters=[]): array {
         $from=(string)($filters['from']??'2000-01-01');$to=(string)($filters['to']??'2099-12-31');
-        foreach([$from,$to] as $date)if(!preg_match('/^\d{4}-\d\d-\d\d$/D',$date))throw new PaymentError('Ngày lọc không hợp lệ.');
+        foreach([$from,$to] as $date){$parsed=\DateTimeImmutable::createFromFormat('!Y-m-d',$date);if(!$parsed||$parsed->format('Y-m-d')!==$date||$date<'2000-01-01'||$date>'2099-12-31')throw new PaymentError('Ngày lọc không hợp lệ.');}
+        if($from>$to)throw new PaymentError('Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.');
+        $days=(int)(new \DateTimeImmutable($from))->diff(new \DateTimeImmutable($to))->days;
+        $bucket=$days<=93?'day':($days<=1096?'month':'year');
+        $format=match($bucket){'day'=>'%Y-%m-%d','month'=>'%Y-%m',default=>'%Y'};
         $q=mb_substr((string)($filters['q']??''),0,100);$like='%'.$q.'%';
         $status=(string)($filters['status']??'');if(!in_array($status,['','pending_payment','pending_delivery','completed','expired','cancelled','failed'],true))throw new PaymentError('Trạng thái lọc không hợp lệ.');
         $review=($filters['review']??'')==='1';
+        $kind=(string)($filters['kind']??'');if(!in_array($kind,['','deposit','exchange'],true))throw new PaymentError('Loại giao dịch không hợp lệ.');
         $page=Rules::integer($filters['page']??1,1,10000);$offset=($page-1)*200;$smallOffset=($page-1)*100;
         return $this->settings()+['page'=>$page,
+            'revenue_chart'=>['from'=>$from,'to'=>$to,'bucket'=>$bucket,'points'=>$this->rows("SELECT DATE_FORMAT(o.paid_at,'$format') period,COUNT(*) orders,SUM(o.total_vnd) revenue FROM web_orders o JOIN web_order_finance f ON f.order_id=o.id WHERE f.kind='deposit' AND o.paid_at>=? AND o.paid_at<DATE_ADD(?,INTERVAL 1 DAY) GROUP BY period ORDER BY period",[$from,$to])],
             'summary'=>$this->one("SELECT COUNT(*) deposits,COALESCE(SUM(CASE WHEN o.paid_at IS NOT NULL THEN o.total_vnd ELSE 0 END),0) revenue,SUM(o.status='pending_payment') waiting,SUM(o.status='expired') expired,SUM(o.status='pending_delivery') delivering FROM web_orders o JOIN web_order_finance f ON f.order_id=o.id WHERE f.kind='deposit' AND o.created_at>=? AND o.created_at<DATE_ADD(?,INTERVAL 1 DAY)",[$from,$to]),
             'va_counts'=>$this->rows('SELECT state,bank_active,admin_enabled,COUNT(*) total FROM web_virtual_accounts GROUP BY state,bank_active,admin_enabled'),
             'confirmed_revenue'=>$this->one("SELECT COALESCE(SUM(o.total_vnd),0) total FROM web_orders o JOIN web_order_finance f ON f.order_id=o.id WHERE f.kind='deposit' AND o.paid_at>=? AND o.paid_at<DATE_ADD(?,INTERVAL 1 DAY)",[$from,$to])['total'],
             'bank_summary'=>$this->one("SELECT COUNT(*) transactions,COALESCE(SUM(CASE WHEN b.direction='credit' THEN b.amount_vnd ELSE 0 END),0) money_in,SUM(b.direction='credit' AND (b.verification_status='manual_pending' OR d.review_reason IS NOT NULL)) review FROM web_bank_transactions b LEFT JOIN web_bank_transaction_details d ON d.transaction_id=b.id WHERE b.source_provider='sepay' AND b.transaction_at>=? AND b.transaction_at<DATE_ADD(?,INTERVAL 1 DAY)",[$from,$to]),
             'sync'=>$this->rows('SELECT * FROM web_payment_sync'),
             'vas'=>$this->rows('SELECT v.*,a.username,o.total_vnd FROM web_virtual_accounts v LEFT JOIN web_orders o ON o.id=v.order_id LEFT JOIN account a ON a.id=o.game_account_id ORDER BY v.va'),
-            'orders'=>$this->rows('SELECT o.*,f.kind,f.coins,f.review_reason,a.username,v.va FROM web_orders o JOIN web_order_finance f ON f.order_id=o.id JOIN account a ON a.id=o.game_account_id LEFT JOIN web_virtual_accounts v ON v.id=f.va_id WHERE o.created_at>=? AND o.created_at<DATE_ADD(?,INTERVAL 1 DAY) AND (o.order_code LIKE ? OR a.username LIKE ? OR v.va LIKE ?) AND (?=\'\' OR o.status=?) ORDER BY o.id DESC LIMIT 200 OFFSET '.$offset,[$from,$to,$like,$like,$like,$status,$status]),
+            'orders'=>$this->rows('SELECT o.*,f.kind,f.coins,f.review_reason,a.username,v.va FROM web_orders o JOIN web_order_finance f ON f.order_id=o.id JOIN account a ON a.id=o.game_account_id LEFT JOIN web_virtual_accounts v ON v.id=f.va_id WHERE o.created_at>=? AND o.created_at<DATE_ADD(?,INTERVAL 1 DAY) AND (o.order_code LIKE ? OR a.username LIKE ? OR v.va LIKE ?) AND (?=\'\' OR o.status=?) AND (?=\'\' OR f.kind=?) ORDER BY o.id DESC LIMIT 200 OFFSET '.$offset,[$from,$to,$like,$like,$like,$status,$status,$kind,$kind]),
             'transactions'=>$this->rows('SELECT b.*,d.va,d.review_reason,m.order_id FROM web_bank_transactions b JOIN web_bank_transaction_details d ON d.transaction_id=b.id LEFT JOIN web_payment_matches m ON m.bank_transaction_id=b.id WHERE b.transaction_at>=? AND b.transaction_at<DATE_ADD(?,INTERVAL 1 DAY) AND (COALESCE(b.bank_reference,\'\') LIKE ? OR COALESCE(d.va,\'\') LIKE ?) AND (?=0 OR b.verification_status=\'manual_pending\' OR d.review_reason IS NOT NULL) ORDER BY b.id DESC LIMIT 200 OFFSET '.$offset,[$from,$to,$like,$like,(int)$review]),
             'deliveries'=>$this->rows('SELECT d.*,p.name FROM web_reward_deliveries d LEFT JOIN player p ON p.id=d.game_player_id ORDER BY d.id DESC LIMIT 100 OFFSET '.$smallOffset),
             'allocations'=>$this->rows('SELECT a.*,v.va FROM web_va_allocations a JOIN web_virtual_accounts v ON v.id=a.va_id ORDER BY a.id DESC LIMIT 100 OFFSET '.$smallOffset),

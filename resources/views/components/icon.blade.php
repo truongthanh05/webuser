@@ -1,6 +1,7 @@
 @props(['name' => 'sparkles'])
 <svg {{ $attributes->merge(['class' => 'icon', 'viewBox' => '0 0 24 24', 'fill' => 'none', 'stroke' => 'currentColor', 'stroke-width' => '1.7', 'stroke-linecap' => 'round', 'stroke-linejoin' => 'round', 'aria-hidden' => 'true']) }}>
 @switch($name)
+@case('trophy')<path d="M7 3h10v6a5 5 0 0 1-10 0Z M7 5H3v3a4 4 0 0 0 5 4 M17 5h4v3a4 4 0 0 1-5 4 M12 14v6 M8 21h8"/>@break
 @case('android')<path d="M5 9h14v10H5Z M5 9a7 7 0 0 1 14 0 M8 3 6 1 M16 3l2-2 M2 10v7 M22 10v7 M8 19v3 M16 19v3"/><path d="M9 6h.01 M15 6h.01"/>@break
 @case('apple')<path d="M16 2c-3 0-4 3-4 5 3 0 4-2 4-5Z M12 8C6 4 2 9 4 15c2 7 5 8 8 6 3 2 6 0 8-5-4-2-4-6-1-8-2-2-4-2-7 0Z"/>@break
 @case('gift')<path d="M3 8h18v4H3Z M5 12v9h14v-9 M12 8v13 M12 8H8a3 3 0 1 1 3-3l1 3Zm0 0h4a3 3 0 1 0-3-3l-1 3Z"/>@break

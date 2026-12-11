@@ -1,1 +1,1004 @@
-.payment-panel{padding:clamp(16px,3vw,32px)}.payment-heading,.payment-stats,.payment-qr{display:flex;gap:24px;align-items:center;justify-content:space-between}.payment-stats{flex-wrap:wrap;margin:24px 0}.payment-stats>div{background:#eef3e5;border:1px solid #d6dfcc;border-radius:12px;padding:18px;flex:1;min-width:160px}.payment-stats span,.payment-offers span{display:block;color:#547060}.payment-stats strong{display:block;font-size:1.25rem;color:#164e3f}.payment-packages,.payment-offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:20px 0}.payment-packages label,.payment-offers form{padding:16px;border:1px solid #d6dfcc;border-radius:12px;background:#fafbf6}.payment-packages label:has(input:checked){border-color:#a56911;background:#fff4d7}.payment-packages strong,.payment-packages small{display:block;margin:8px 0}.payment-qr{justify-content:flex-start;flex-wrap:wrap}.payment-qr img{object-fit:contain;max-width:100%;height:auto}.payment-rules{margin:16px 0;padding:16px;border:1px solid #d6dfcc;border-radius:10px;overflow:auto}.payment-rules summary{cursor:pointer;font-weight:700}.payment-notice{padding:16px;background:#fff0c9;border-radius:10px}.payment-note{font-size:.9rem;color:#567267}#payment-order{margin:28px 0;padding:20px;border:1px solid #d6dfcc;border-radius:14px}.payment-offers button{margin-top:12px}.payment-panel table{width:100%;border-collapse:collapse}.payment-panel th,.payment-panel td{padding:12px;text-align:left;border-bottom:1px solid #d6dfcc}
+/* Payment and leaderboard surfaces; keep the portal's existing game palette. */
+.payment-panel {
+    padding:0 0 32px;
+    color:#163d39
+}
+.payment-panel [hidden],.payment-rules[hidden] {
+    display:none!important
+}
+.coin-hero {
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:28px;
+    padding:clamp(26px,4vw,52px);
+    border-radius:24px;
+    color:#fff6dd;
+    background:radial-gradient(ellipse at 88% 0%,#64865666,transparent 55%),linear-gradient(120deg,#103d3d,#16594a 65%,#326044);
+    box-shadow:0 18px 45px #123d3614
+}
+.coin-hero:after {
+    content:'✦';
+    position:absolute;
+    right:32%;
+    top:-65px;
+    color:#ffc85a14;
+    font-size:300px;
+    pointer-events:none
+}
+.coin-eyebrow {
+    display:block;
+    font-size:.72rem;
+    font-weight:800;
+    letter-spacing:.15em;
+    color:#98702d
+}
+.coin-hero .coin-eyebrow {
+    color:#fbd480
+}
+.coin-hero h1 {
+    font-size:clamp(1.9rem,3.3vw,3.3rem);
+    line-height:1.14;
+    letter-spacing:-.04em;
+    margin:14px 0
+}
+.coin-hero p {
+    color:#c9ded2;
+    margin:0
+}
+.coin-wallet {
+    position:relative;
+    z-index:1;
+    display:flex;
+    align-items:center;
+    gap:18px;
+    background:#ffffff0d;
+    border:1px solid #f9d48540;
+    border-radius:20px;
+    padding:24px
+}
+.coin-wallet strong {
+    display:block;
+    font-size:clamp(1.4rem,2.6vw,2.2rem);
+    color:#ffda80;
+    white-space:nowrap
+}
+.coin-wallet a {
+    display:inline-block;
+    margin-top:12px;
+    color:#fff4d8;
+    font-size:.9rem
+}
+.coin-orb {
+    display:grid;
+    place-items:center;
+    width:64px;
+    height:64px;
+    flex-shrink:0;
+    border-radius:50%;
+    font-size:36px;
+    color:#fff8dc;
+    background:linear-gradient(135deg,#ffe389,#f3a528 65%,#ce6d1c);
+    box-shadow:inset 0 0 0 4px #fff4c34d,0 5px 26px #ffc44a40;
+    animation:coin-glow 3s ease-in-out infinite
+}
+.coin-substats {
+    display:flex;
+    gap:14px 30px;
+    align-items:center;
+    flex-wrap:wrap;
+    padding:20px 4px;
+    font-size:.9rem;
+    color:#567368
+}
+.coin-substats>span,.coin-substats>a {
+    display:flex;
+    align-items:center;
+    gap:8px
+}
+.coin-substats>a {
+    margin-left:auto;
+    color:#a06b18;
+    font-weight:800
+}
+.payment-panel .icon {
+    width:20px;
+    height:20px;
+    flex-shrink:0
+}
+.coin-tabs {
+    display:flex;
+    gap:6px;
+    padding:7px;
+    background:#dfe9dd;
+    border-radius:16px;
+    margin-bottom:20px
+}
+.coin-tabs a {
+    flex:1;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+    padding:15px 10px;
+    border-radius:11px;
+    font-weight:800;
+    color:#506750;
+    transition:background .18s,box-shadow .18s
+}
+.coin-tabs a[aria-selected=true] {
+    background:#fffdf7;
+    color:#184f41;
+    box-shadow:0 3px 10px #234c3614
+}
+.coin-card {
+    padding:clamp(18px,3vw,32px);
+    border:1px solid #d9e3d2;
+    background:#fffef9;
+    border-radius:20px;
+    margin-bottom:20px;
+    min-width:0
+}
+.payment-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+    flex-wrap:wrap;
+    margin-bottom:20px
+}
+.payment-heading h2 {
+    font-size:clamp(1.3rem,2vw,1.65rem);
+    margin:6px 0 0
+}
+.coin-pill {
+    font-size:.75rem;
+    font-weight:800;
+    background:#e5f0df;
+    color:#436c36;
+    border:1px solid #d5e7c8;
+    border-radius:30px;
+    padding:7px 12px
+}
+.coin-pill.violet {
+    color:#70508f;
+    background:#f0e6ff;
+    border-color:#e2d2f4
+}
+.coin-steps {
+    display:flex;
+    gap:24px;
+    list-style:none;
+    margin:0 0 20px;
+    padding:0;
+    color:#5b7368;
+    font-size:.85rem
+}
+.coin-steps li {
+    display:flex;
+    align-items:center;
+    gap:8px
+}
+.coin-steps b {
+    display:grid;
+    place-items:center;
+    width:25px;
+    height:25px;
+    border-radius:50%;
+    background:#e7eee0;
+    color:#557442
+}
+.first-nudge {
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:9px;
+    padding:14px 18px;
+    background:#fff4d7;
+    border:1px solid #f1d291;
+    border-radius:12px;
+    font-size:.85rem;
+    color:#805712
+}
+.first-nudge a {
+    font-weight:800
+}
+.payment-packages {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:14px;
+    margin:24px 0
+}
+.coin-package {
+    position:relative;
+    cursor:pointer;
+    background:linear-gradient(135deg,#fffef7,#f7f5e8);
+    border:2px solid #e6e6d6;
+    border-radius:16px;
+    padding:22px 20px;
+    transition:transform .18s,border-color .18s,box-shadow .18s
+}
+.coin-package input {
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    opacity:0;
+    cursor:pointer;
+    margin:0
+}
+.coin-package:focus-within {
+    outline:3px solid #b98227;
+    outline-offset:3px
+}
+.coin-package:hover {
+    transform:translateY(-3px);
+    border-color:#dfbf7f
+}
+.coin-package:has(input:checked) {
+    border-color:#e4a230;
+    background:linear-gradient(135deg,#fff4cf,#ffe7a2);
+    box-shadow:0 5px 20px #daa73622
+}
+.coin-package strong {
+    display:block;
+    font-size:1.5rem;
+    color:#1c4b3c
+}
+.coin-package strong small {
+    font-size:.85rem;
+    margin-left:3px
+}
+.package-coins {
+    display:block;
+    font-size:.85rem;
+    color:#94611b;
+    margin-top:6px;
+    font-weight:700
+}
+.package-check {
+    position:absolute;
+    top:10px;
+    right:12px;
+    width:21px;
+    height:21px;
+    text-align:center;
+    border-radius:50%;
+    background:#f4e7c8;
+    color:transparent;
+    font-size:.8rem
+}
+.coin-package:has(input:checked) .package-check {
+    background:#aa6c11;
+    color:white
+}
+.deposit-checkout {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+    flex-wrap:wrap;
+    border-top:1px solid #e8eadf;
+    padding-top:20px
+}
+.deposit-checkout p {
+    margin:0;
+    font-weight:700;
+    color:#587456
+}
+.payment-panel .button.coin-primary,.button.coin-primary {
+    display:inline-flex;
+    justify-content:center;
+    align-items:center;
+    gap:12px;
+    border:1px solid #f3bd51;
+    background:linear-gradient(120deg,#ffda7a,#ffb749);
+    color:#593809;
+    font-weight:850;
+    border-radius:12px;
+    box-shadow:0 5px 14px #c5871429;
+    padding:13px 24px;
+    cursor:pointer;
+    text-decoration:none;
+    transition:transform .18s,box-shadow .18s
+}
+.button.coin-primary:hover {
+    transform:translateY(-2px);
+    box-shadow:0 7px 19px #c5871440
+}
+.button.coin-primary:disabled {
+    background:#e8e9e1;
+    border-color:#dbddd2;
+    box-shadow:none;
+    color:#657365;
+    opacity:1;
+    transform:none;
+    cursor:not-allowed
+}
+.payment-note {
+    font-size:.84rem;
+    line-height:1.65;
+    color:#61776b;
+    margin:16px 0 0
+}
+.payment-notice {
+    padding:16px 20px;
+    background:#fff0c9;
+    border:1px solid #efce88;
+    border-radius:12px;
+    margin:18px 0
+}
+.payment-notice.success {
+    background:#e6f5e6;
+    border-color:#bbdbb7
+}
+.payment-offers {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:18px;
+    margin-top:24px
+}
+.coin-offer {
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    position:relative;
+    overflow:hidden;
+    padding:24px;
+    border:1px solid #ddd5ed;
+    border-radius:18px;
+    background:radial-gradient(circle at 100% 0%,#ddc9ff70,transparent 60%),linear-gradient(135deg,#fffcf9,#f5f0fb);
+    transition:transform .2s,box-shadow .2s
+}
+.coin-offer:nth-child(2n) {
+    background:radial-gradient(circle at 100% 0%,#ffdd9a80,transparent 65%),#fffaf0;
+    border-color:#ecdbb7
+}
+.coin-offer:hover {
+    transform:translateY(-4px);
+    box-shadow:0 12px 25px #58477716
+}
+.offer-emblem {
+    display:grid;
+    place-items:center;
+    width:48px;
+    height:48px;
+    background:#e5d7fa;
+    color:#8156ac;
+    border:1px solid #cab5e9;
+    border-radius:14px;
+    margin-bottom:15px
+}
+.offer-emblem .icon {
+    width:27px;
+    height:27px
+}
+.coin-offer h3 {
+    font-size:1.1rem;
+    margin:0 0 10px;
+    color:#343951
+}
+.offer-rewards {
+    list-style:none;
+    padding:0;
+    margin:0 0 20px;
+    font-size:.85rem;
+    color:#606279;
+    line-height:1.8
+}
+.offer-bottom {
+    margin-top:auto;
+    width:100%;
+    display:grid;
+    gap:12px
+}
+.offer-price {
+    color:#845126;
+    font-size:.95rem
+}
+.offer-bottom small {
+    font-size:.76rem;
+    color:#676776
+}
+.payment-rules {
+    margin:16px 0;
+    border:1px solid #dde5d4;
+    border-radius:14px;
+    padding:18px;
+    background:#fcfdf7
+}
+.payment-rules summary {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    cursor:pointer;
+    font-weight:800;
+    list-style:none
+}
+.payment-rules summary::-webkit-details-marker {
+    display:none
+}
+.payment-rules summary small {
+    display:block;
+    font-weight:400;
+    color:#687866;
+    font-size:.83rem;
+    margin-top:5px;
+    line-height:1.6
+}
+.reward-first {
+    border-color:#efce8d;
+    background:#fff8e7
+}
+.reward-vip {
+    border-color:#dcc9ee;
+    background:#faf5ff
+}
+.reward-tier-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:14px;
+    margin-top:18px
+}
+.reward-tier {
+    background:#ffffffcc;
+    padding:16px;
+    border-radius:10px;
+    border:1px solid #e7e4d6
+}
+.reward-tier h3 {
+    font-size:1rem;
+    color:#9a641b;
+    margin:8px 0
+}
+.reward-tier ul {
+    padding-left:18px;
+    margin:0;
+    font-size:.85rem;
+    line-height:1.8
+}
+.tier-label {
+    font-size:.78rem;
+    font-weight:800;
+    color:#687164
+}
+.payment-panel table {
+    width:100%;
+    border-collapse:collapse;
+    font-size:.86rem
+}
+.payment-panel th,.payment-panel td {
+    padding:14px 12px;
+    text-align:left;
+    border-bottom:1px solid #e6ebdf;
+    white-space:nowrap
+}
+.payment-panel th {
+    font-size:.76rem;
+    color:#6a7e70;
+    text-transform:uppercase;
+    letter-spacing:.03em
+}
+.payment-empty {
+    padding:35px 12px!important;
+    color:#7b8877;
+    white-space:normal!important
+}
+.coin-state,.order-badge {
+    display:inline-block;
+    font-size:.77rem;
+    padding:6px 11px;
+    background:#edf0e5;
+    border-radius:20px;
+    color:#65705c
+}
+.state-completed,[data-state=completed] .order-badge {
+    background:#def0df;
+    color:#286345
+}
+.state-pending_payment,.order-badge {
+    background:#fff0c6;
+    color:#89621c
+}
+.state-pending_delivery {
+    background:#eee3ff;
+    color:#77549b
+}
+.active-order {
+    border:2px solid #e9c174;
+    box-shadow:0 5px 25px #c9aa4d15
+}
+.order-timer {
+    font-size:1.2rem;
+    font-weight:800;
+    color:#a3651e
+}
+.payment-qr {
+    display:flex;
+    gap:30px;
+    align-items:center;
+    margin:20px 0
+}
+.qr-frame {
+    background:white;
+    border:1px solid #ebdfc7;
+    border-radius:18px;
+    padding:12px;
+    flex-shrink:0
+}
+.payment-qr img {
+    max-width:100%;
+    object-fit:contain;
+    height:auto
+}
+.bank-instructions {
+    flex:1;
+    min-width:0
+}
+.bank-instructions h3 {
+    font-size:1.05rem
+}
+.bank-value {
+    display:flex;
+    gap:12px;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid #e9e7db;
+    padding:14px 0
+}
+.bank-value>span {
+    font-size:.82rem;
+    color:#6a7969;
+    min-width:0
+}
+.bank-value strong {
+    display:block;
+    color:#204e3d;
+    font-size:1.15rem;
+    overflow-wrap:anywhere
+}
+.bank-value button {
+    display:flex;
+    gap:5px;
+    align-items:center;
+    flex-shrink:0;
+    border:1px solid #dce2d2;
+    background:#f4f6eb;
+    border-radius:8px;
+    padding:7px 10px;
+    cursor:pointer;
+    font:inherit;
+    font-size:.78rem
+}
+.order-rewards p {
+    padding:10px 14px;
+    background:#eff4e7;
+    border-radius:9px;
+    font-size:.86rem
+}
+.coin-confirm {
+    color:#244638;
+    width:min(460px,calc(100% - 28px));
+    border:1px solid #e8d4a7;
+    border-radius:22px;
+    padding:30px;
+    background:#fffdf7;
+    box-shadow:0 30px 90px #0f30294d
+}
+.coin-confirm::backdrop {
+    background:#0e302ab3;
+    backdrop-filter:blur(4px)
+}
+.coin-dialog-close {
+    position:absolute;
+    right:16px;
+    top:12px;
+    border:0;
+    background:transparent;
+    font-size:28px;
+    color:#627462;
+    cursor:pointer
+}
+.coin-confirm h2 {
+    font-size:1.4rem
+}
+.coin-confirm dl {
+    border-block:1px solid #e6e4d6;
+    padding:10px 0
+}
+.coin-confirm dl>div {
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+    margin:10px 0
+}
+.coin-confirm dd {
+    font-weight:800;
+    margin:0;
+    color:#926518
+}
+.coin-confirm>.button {
+    margin-top:20px;
+    width:100%
+}
+.forum-tabs .top-tab {
+    color:#9a691e
+}
+.top-tab-tag {
+    background:#f7d47d;
+    border-radius:5px;
+    color:#785019;
+    font-size:.66rem;
+    padding:2px 5px
+}
+.forum-tabs .top-tab.active {
+    background:linear-gradient(120deg,#fff6df,#ffe2a2);
+    color:#85540c;
+    box-shadow:0 3px 12px #c1912520
+}
+.leaderboard-hero {
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+    padding:40px 20px 72px;
+    background:radial-gradient(ellipse at 50% 0%,#6c764c55,transparent 70%),linear-gradient(130deg,#113d3e,#184b40);
+    color:#fff5d5
+}
+.leaderboard-emblem {
+    display:grid;
+    place-items:center;
+    width:68px;
+    height:68px;
+    margin:0 auto 15px;
+    background:linear-gradient(130deg,#ffe29b,#ebad39);
+    border-radius:20px;
+    box-shadow:0 0 40px #ffc94b33;
+    color:#946019;
+    transform:rotate(-6deg)
+}
+.leaderboard-emblem .icon {
+    width:38px;
+    height:38px;
+    transform:rotate(6deg)
+}
+.leaderboard-hero .coin-eyebrow {
+    color:#edcc7a
+}
+.leaderboard-hero h1 {
+    font-size:clamp(2rem,4vw,3.1rem);
+    margin:10px 0
+}
+.leaderboard-hero p {
+    color:#cddbd0;
+    margin:0 0 10px
+}
+.leaderboard-caption {
+    font-size:.76rem;
+    color:#c2d1be
+}
+.leaderboard-podium {
+    position:relative;
+    margin:-38px auto 28px;
+    max-width:1000px;
+    padding:0 24px;
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:18px;
+    align-items:end
+}
+.podium-card {
+    border-radius:20px;
+    border:1px solid #cfdbd3;
+    background:linear-gradient(150deg,#ffffff,#edf2ef);
+    padding:25px 18px;
+    text-align:center;
+    box-shadow:0 8px 25px #244c3512;
+    min-width:0
+}
+.podium-card.rank-1 {
+    border:2px solid #e2b553;
+    background:linear-gradient(140deg,#fff7dd,#ffe7a2);
+    padding-top:35px;
+    box-shadow:0 12px 35px #ab7c2922;
+    order:2
+}
+.podium-card.rank-2 {
+    order:1
+}
+.podium-card.rank-3 {
+    background:linear-gradient(140deg,#fff4e9,#eed9c4);
+    border-color:#dcc0a5;
+    order:3
+}
+.podium-rank {
+    font-size:.72rem;
+    font-weight:850;
+    letter-spacing:.1em;
+    color:#7f7156
+}
+.podium-medal {
+    display:block;
+    color:#b78620;
+    font-size:42px;
+    line-height:1.3;
+    margin:8px 0
+}
+.podium-card h2 {
+    font-size:1.12rem;
+    overflow-wrap:anywhere;
+    margin:4px 0 10px
+}
+.podium-card strong {
+    display:block;
+    font-size:clamp(1rem,2vw,1.5rem);
+    color:#94601c
+}
+.podium-card strong small {
+    font-size:.75rem;
+    margin-left:3px
+}
+.podium-card>span:last-child {
+    display:block;
+    font-size:.75rem;
+    color:#7b785f;
+    margin-top:8px
+}
+.leaderboard-list {
+    max-width:952px;
+    margin:0 auto;
+    padding:0 24px
+}
+.leaderboard-row {
+    display:grid;
+    grid-template-columns:42px 1fr auto;
+    gap:16px;
+    align-items:center;
+    padding:18px 16px;
+    border-bottom:1px solid #e2e8d9;
+    font-size:.95rem
+}
+.leaderboard-row:nth-child(even) {
+    background:#f4f7ec
+}
+.leaderboard-row strong {
+    overflow-wrap:anywhere;
+    min-width:0
+}
+.leaderboard-row>span:last-child {
+    color:#9b6a20;
+    font-weight:800
+}
+.leaderboard-position {
+    font-size:1.1rem;
+    font-weight:800;
+    color:#8d9c84
+}
+.leaderboard-cta {
+    margin:30px 24px;
+    padding:22px;
+    border-radius:16px;
+    background:#f0f4e8;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:24px;
+    flex-wrap:wrap
+}
+.leaderboard-cta p {
+    margin:0;
+    color:#6d7a63;
+    font-size:.9rem
+}
+.leaderboard-empty {
+    text-align:center;
+    padding:40px 20px
+}
+.leaderboard-empty .icon {
+    width:40px;
+    height:40px;
+    color:#c7a158
+}
+.leaderboard-empty h2 {
+    font-size:1.2rem
+}
+.leaderboard-empty p {
+    color:#73816e;
+    font-size:.9rem
+}
+@keyframes coin-glow {
+    50% {
+        box-shadow:inset 0 0 0 4px #fff4c34d,0 5px 32px #ffc44a70
+    }
+}
+@media(max-width:900px) {
+    .coin-hero {
+        flex-direction:column;
+        align-items:flex-start
+    }
+    .coin-wallet {
+        width:100%
+    }
+    .payment-offers {
+        grid-template-columns:repeat(2,minmax(0,1fr))
+    }
+    .payment-qr {
+        flex-direction:column;
+        align-items:stretch
+    }
+    .qr-frame {
+        align-self:center
+    }
+    .coin-substats>a {
+        margin-left:0
+    }
+}
+@media(max-width:540px) {
+    .coin-hero {
+        border-radius:18px;
+        padding:26px 22px;
+        gap:22px
+    }
+    .coin-wallet {
+        padding:18px;
+        gap:12px
+    }
+    .coin-wallet strong {
+        font-size:1.45rem
+    }
+    .coin-orb {
+        width:48px;
+        height:48px;
+        font-size:28px
+    }
+    .coin-substats {
+        gap:12px 18px;
+        font-size:.78rem
+    }
+    .coin-tabs {
+        gap:2px
+    }
+    .coin-tabs a {
+        flex-direction:column;
+        gap:5px;
+        font-size:.75rem;
+        padding:12px 5px
+    }
+    .coin-tabs .icon {
+        width:18px;
+        height:18px
+    }
+    .coin-steps {
+        gap:12px;
+        font-size:.73rem
+    }
+    .coin-steps b {
+        width:21px;
+        height:21px
+    }
+    .coin-pill {
+        font-size:.67rem
+    }
+    .payment-packages {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:10px
+    }
+    .coin-package {
+        padding:22px 12px 16px
+    }
+    .coin-package strong {
+        font-size:1.25rem
+    }
+    .package-coins {
+        font-size:.72rem
+    }
+    .deposit-checkout .button {
+        width:100%
+    }
+    .payment-offers {
+        grid-template-columns:1fr;
+        gap:12px
+    }
+    .coin-offer {
+        padding:22px
+    }
+    .offer-bottom {
+        grid-template-columns:1fr 1fr;
+        align-items:center
+    }
+    .offer-bottom small {
+        grid-column:1/-1
+    }
+    .reward-tier-grid {
+        grid-template-columns:1fr
+    }
+    .leaderboard-podium {
+        padding:0 14px;
+        gap:9px
+    }
+    .podium-card {
+        padding:20px 8px 15px;
+        border-radius:13px
+    }
+    .podium-card h2 {
+        font-size:.82rem
+    }
+    .podium-card strong {
+        font-size:.87rem
+    }
+    .podium-card>span:last-child {
+        font-size:.65rem
+    }
+    .podium-medal {
+        font-size:32px
+    }
+    .podium-rank {
+        font-size:.62rem
+    }
+    .leaderboard-list {
+        padding:0 12px
+    }
+    .leaderboard-row {
+        padding:16px 8px;
+        gap:9px;
+        grid-template-columns:26px 1fr auto;
+        font-size:.82rem
+    }
+    .leaderboard-caption {
+        font-size:.7rem
+    }
+    .leaderboard-cta {
+        margin:20px 14px;
+        padding:18px;
+        gap:14px
+    }
+    .leaderboard-hero p {
+        font-size:.85rem
+    }
+    .forum-tabs .top-tab {
+        gap:5px
+    }
+    .top-tab-tag {
+        display:none
+    }
+}
+@media(prefers-reduced-motion:reduce) {
+    .coin-orb {
+        animation:none
+    }
+    .coin-package,.coin-offer,.button.coin-primary,.coin-tabs a {
+        transition:none
+    }
+    .coin-package:hover,.coin-offer:hover,.button.coin-primary:hover {
+        transform:none
+    }
+}
+.coin-confirm {
+    margin:auto;
+    max-height:calc(100dvh - 32px);
+    overflow:auto
+}
+.active-order h2 {
+    overflow-wrap:anywhere
+}
+.payment-heading h2,.coin-offer h3 {
+    font-weight:750
+}
+@media(max-width:540px) {
+    .coin-hero {
+        padding:20px;
+        gap:16px
+    }
+    .coin-hero h1 {
+        font-size:1.65rem;
+        margin:10px 0
+    }
+    .coin-wallet {
+        padding:14px
+    }
+    .coin-hero .coin-eyebrow {
+        font-size:.64rem
+    }
+}
