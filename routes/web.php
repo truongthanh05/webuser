@@ -9,6 +9,7 @@ Route::get('/', [PortalController::class, 'home'])->name('home');
 Route::get('/cam-nang', [PortalController::class, 'index'])->name('guides');
 Route::get('/dien-dan', [PortalController::class, 'index'])->name('forum');
 Route::get('/cam-nang/{slug}', [PortalController::class, 'show'])->name('guides.show');
+Route::get('/su-kien/noel/bang-xep-hang', [PortalController::class, 'noelLeaderboard'])->name('events.noel.leaderboard');
 Route::get('/hoi-dap', [PortalController::class, 'faq'])->name('faq');
 Route::get('/tai-game', [PortalController::class, 'downloads'])->name('downloads');
 Route::view('/thong-bao', 'portal.notices')->name('notices');

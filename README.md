@@ -27,6 +27,16 @@ Nút **iOS · Tải IPA** xuất hiện ở trang chủ và Tải game. Có th�
 
 Không chạy migration, seed hoặc import SQL. Không đổi cấu trúc/dữ liệu game khi cài website. Giữ .env và APP_KEY qua mọi lần cập nhật, không đưa thông tin bí mật hoặc dữ liệu thật lên GitHub.
 
+## Top 10 Tất Noel
+
+Trong bài **Sự kiện Noel – Săn Người Tuyết**, bảng xếp hạng đọc `player.items_bag` và `player.items_box` từ DB đang cấu hình của web. Cộng toàn bộ số lượng item **649**, gồm cả Tất khóa (option 30) và không khóa. Chỉ tính số Tất đang giữ, không tính lịch sử kiếm/đã sử dụng, đồ đang rao bán hoặc quà chờ. Hiển thị tối đa 10 nhân vật có số lượng lớn hơn 0; bằng số lượng thì ưu tiên ID nhân vật nhỏ hơn.
+
+Dữ liệu dùng cache chung 10 phút qua `CACHE_STORE` hiện có (VPS mặc định `file`). Lượt xem đầu sau khi hết cache đọc lại DB; các lượt xem còn lại dùng bản đã lưu. Trang đang mở tự làm mới bảng; không cần cron hay dừng game. Nếu DB lỗi, giữ bảng cũ kèm trạng thái chờ cập nhật, không làm hỏng bài sự kiện.
+
+**Giới hạn khi chỉ đọc DB:** thay đổi do dùng/giao dịch/chuyển Tất chỉ phản ánh sau khi server game đã lưu túi/rương xuống DB và web đến lượt cập nhật tiếp theo. Web không đọc trạng thái online trong RAM và không ghi sửa dữ liệu game.
+
+Triển khai phần này chỉ cần cập nhật source `nrovipxyz-web`, gồm các file mới `app/Services/NoelLeaderboard.php`, `public/noel-leaderboard.css`, `public/noel-leaderboard.js` và các partial trong `resources/views/portal/partials`, cùng controller/routes/views đã sửa. Chạy `php artisan route:clear` và `php artisan view:clear` trong thư mục web sau khi chép; không chạy migration, không sửa server hay Unity. Bảng xuất hiện ngay trong bài `/cam-nang/su-kien-noel-san-nguoi-tuyet`.
+
 Kiểm tra với dữ liệu giả SQLite trong bộ nhớ:
 
 ```powershell

@@ -18,6 +18,10 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 <link rel="stylesheet" href="{{ asset('payments.css') }}?v={{ filemtime(public_path('payments.css')) }}">
 @if(request()->routeIs('account.donate'))<script src="{{ asset('payments.js') }}?v={{ filemtime(public_path('payments.js')) }}" defer></script>@endif
+@isset($noelLeaderboard)
+    <link rel="stylesheet" href="{{ asset('noel-leaderboard.css') }}?v={{ filemtime(public_path('noel-leaderboard.css')) }}">
+    <script src="{{ asset('noel-leaderboard.js') }}?v={{ filemtime(public_path('noel-leaderboard.js')) }}" defer></script>
+@endisset
 </head>
 <body class="portal-v2">
 <a href="#main" class="skip-link">Đến nội dung chính</a>

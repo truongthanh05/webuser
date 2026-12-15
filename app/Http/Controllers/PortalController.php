@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\GuideRepository;
+use App\Services\NoelLeaderboard;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -29,9 +30,21 @@ class PortalController extends Controller
     public function show(string $slug)
     {
         $article = $this->guides->find($slug);
+        $event = $slug === NoelLeaderboard::ARTICLE_SLUG
+            ? ['noelLeaderboard' => app(NoelLeaderboard::class)->snapshot()] : [];
         return view('portal.article', compact('article') + $this->guides->render($article['markdown']) + [
             'related' => $this->guides->all()->where('category', $article['category'])->where('slug', '!=', $slug)->take(3),
-        ]);
+        ] + $event);
+    }
+
+    public function noelLeaderboard(NoelLeaderboard $leaderboard)
+    {
+        $noelLeaderboard = $leaderboard->snapshot();
+        return response()->json([
+            'html' => view('portal.partials.noel-leaderboard-content', compact('noelLeaderboard'))->render(),
+            'next_refresh_at' => $noelLeaderboard['next_refresh_at'],
+            'refresh_after' => max(1, $noelLeaderboard['next_refresh_at'] - now()->timestamp),
+        ])->header('Cache-Control', 'no-store, private');
     }
 
     public function faq()
