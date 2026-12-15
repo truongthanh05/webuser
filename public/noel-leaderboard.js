@@ -2,7 +2,7 @@
     'use strict';
     const board = document.querySelector('[data-noel-leaderboard]');
     if (!board) return;
-    const interval = 600000;
+    const interval = 15000;
     let deadline = Date.now() + Number(board.dataset.refreshAfter) * 1000;
     let timer;
     let busy = false;
@@ -33,7 +33,7 @@
         } catch {
             const message = board.querySelector('[data-noel-refresh-error]');
             if (message) {
-                message.textContent = 'Chưa tải được bảng mới. Giữ kết quả hiện tại và tự thử lại sau 10 phút.';
+                message.textContent = 'Chưa tải được bảng mới. Giữ kết quả hiện tại và tự thử lại sau 15 giây.';
                 message.hidden = false;
             }
             deadline = Date.now() + interval;

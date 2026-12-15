@@ -29,11 +29,11 @@ Không chạy migration, seed hoặc import SQL. Không đổi cấu trúc/dữ 
 
 ## Top 10 Tất Noel
 
-Trong bài **Sự kiện Noel – Săn Người Tuyết**, bảng xếp hạng đọc `player.items_bag` và `player.items_box` từ DB đang cấu hình của web. Cộng toàn bộ số lượng item **649**, gồm cả Tất khóa (option 30) và không khóa. Chỉ tính số Tất đang giữ, không tính lịch sử kiếm/đã sử dụng, đồ đang rao bán hoặc quà chờ. Hiển thị tối đa 10 nhân vật có số lượng lớn hơn 0; bằng số lượng thì ưu tiên ID nhân vật nhỏ hơn.
+Trong bài **Sự kiện Noel – Săn Người Tuyết**, web đọc bảng **`noel_ranking`** do game đồng bộ từ RAM mỗi 15 giây, JOIN `player` để lấy tên nhân vật. `sock_count` là tổng item **649** trong túi và rương, gồm cả Tất khóa và không khóa. Chỉ tính số Tất đang giữ, không tính lịch sử kiếm/đã sử dụng. Hiển thị tối đa 10 nhân vật có số lượng lớn hơn 0; bằng số lượng thì ưu tiên `player_id` nhỏ hơn.
 
-Dữ liệu dùng cache chung 10 phút qua `CACHE_STORE` hiện có (VPS mặc định `file`). Lượt xem đầu sau khi hết cache đọc lại DB; các lượt xem còn lại dùng bản đã lưu. Trang đang mở tự làm mới bảng; không cần cron hay dừng game. Nếu DB lỗi, giữ bảng cũ kèm trạng thái chờ cập nhật, không làm hỏng bài sự kiện.
+Trang đang mở tự tải bảng mỗi **15 giây**. Mỗi lượt gọi đọc trực tiếp TOP 10 từ `noel_ranking`; **không dùng cache 10 phút và không quét JSON túi/rương** nữa. Cache chỉ giữ bản đọc thành công gần nhất để hiển thị có cảnh báo khi DB lỗi; không dùng bản này thay dữ liệu mới nếu DB đang hoạt động. Không cần cron. Bài Noel và API BXH có header `no-store` để tránh giữ HTML cũ ở trình duyệt/proxy.
 
-**Giới hạn khi chỉ đọc DB:** thay đổi do dùng/giao dịch/chuyển Tất chỉ phản ánh sau khi server game đã lưu túi/rương xuống DB và web đến lượt cập nhật tiếp theo. Web không đọc trạng thái online trong RAM và không ghi sửa dữ liệu game.
+Server cần chạy bản đã có `NoelRanking` và bảng `noel_ranking(player_id, sock_count, updated_at)`. Khi dùng/giao dịch Tất, số lượng được đồng bộ từ RAM vào bảng và web đọc ở lượt kế tiếp, thường khoảng **15–30 giây**, không cần người chơi thoát game. `updated_at` của bảng chỉ đổi khi số lượng thay đổi, không phải nhịp sống của server; dòng “Đọc BXH lúc” trên web là thời điểm truy vấn bảng thành công. Web không tạo bảng, không ghi sửa dữ liệu game; nếu thiếu bảng thì hiển thị chờ dữ liệu, không quay về số cũ trong `player.items_bag`.
 
 Triển khai phần này chỉ cần cập nhật source `nrovipxyz-web`, gồm các file mới `app/Services/NoelLeaderboard.php`, `public/noel-leaderboard.css`, `public/noel-leaderboard.js` và các partial trong `resources/views/portal/partials`, cùng controller/routes/views đã sửa. Chạy `php artisan route:clear` và `php artisan view:clear` trong thư mục web sau khi chép; không chạy migration, không sửa server hay Unity. Bảng xuất hiện ngay trong bài `/cam-nang/su-kien-noel-san-nguoi-tuyet`.
 

@@ -7,9 +7,7 @@
 @if($noelLeaderboard['status'] === 'stale')
     <p class="noel-ranking-alert" role="status">Chưa tải được dữ liệu mới. Đang hiển thị bảng đã lưu; web sẽ tự thử lại.</p>
 @elseif($noelLeaderboard['status'] === 'unavailable')
-    <p class="noel-ranking-alert" role="status">Chưa kết nối được dữ liệu xếp hạng. Web sẽ tự thử lại sau 10 phút.</p>
-@elseif($noelLeaderboard['status'] === 'updating')
-    <p class="noel-ranking-alert" role="status">Đang cập nhật bảng xếp hạng, vui lòng chờ trong giây lát.</p>
+    <p class="noel-ranking-alert" role="status">Chưa đọc được dữ liệu từ bảng noel_ranking. Web sẽ tự thử lại sau 15 giây.</p>
 @endif
 @if(count($noelLeaderboard['rows']))
     <div class="noel-podium">
@@ -39,9 +37,9 @@
 @endif
 <footer class="noel-ranking-footer">
     @if($noelLeaderboard['updated_at'])
-        <span>Cập nhật: <time datetime="{{ \Illuminate\Support\Carbon::createFromTimestamp($noelLeaderboard['updated_at'])->toIso8601String() }}">{{ \Illuminate\Support\Carbon::createFromTimestamp($noelLeaderboard['updated_at'])->timezone('Asia/Ho_Chi_Minh')->format('H:i:s d/m/Y') }}</time> (giờ Việt Nam)</span>
+        <span>Đọc BXH lúc: <time datetime="{{ \Illuminate\Support\Carbon::createFromTimestamp($noelLeaderboard['updated_at'])->toIso8601String() }}">{{ \Illuminate\Support\Carbon::createFromTimestamp($noelLeaderboard['updated_at'])->timezone('Asia/Ho_Chi_Minh')->format('H:i:s d/m/Y') }}</time> (giờ Việt Nam)</span>
     @endif
-    <span>Tự làm mới mỗi 10 phút · Đồng số Tất: ưu tiên ID nhân vật nhỏ hơn.</span>
-    <p>Xếp theo số Tất hiện có, không cộng dồn Tất đã dùng. Sau khi sử dụng hoặc giao dịch, thứ hạng thay đổi ở lượt cập nhật sau khi game lưu dữ liệu xuống DB.</p>
+    <span>Tự làm mới mỗi 15 giây · Đồng số Tất: ưu tiên ID nhân vật nhỏ hơn.</span>
+    <p>Xếp theo số Tất hiện có, không cộng dồn Tất đã dùng. Server đồng bộ người chơi đang online mỗi 15 giây; sau khi dùng hoặc giao dịch, thứ hạng thường thay đổi trong khoảng 15–30 giây, không cần thoát game.</p>
     <p class="noel-ranking-alert" data-noel-refresh-error hidden></p>
 </footer>

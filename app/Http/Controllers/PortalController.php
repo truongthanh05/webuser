@@ -32,9 +32,10 @@ class PortalController extends Controller
         $article = $this->guides->find($slug);
         $event = $slug === NoelLeaderboard::ARTICLE_SLUG
             ? ['noelLeaderboard' => app(NoelLeaderboard::class)->snapshot()] : [];
-        return view('portal.article', compact('article') + $this->guides->render($article['markdown']) + [
+        $view = view('portal.article', compact('article') + $this->guides->render($article['markdown']) + [
             'related' => $this->guides->all()->where('category', $article['category'])->where('slug', '!=', $slug)->take(3),
         ] + $event);
+        return $event ? response($view)->header('Cache-Control', 'no-store, private') : $view;
     }
 
     public function noelLeaderboard(NoelLeaderboard $leaderboard)

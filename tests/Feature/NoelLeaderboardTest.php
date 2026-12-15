@@ -15,141 +15,126 @@ class NoelLeaderboardTest extends TestCase
         parent::setUp();
         $this->assertSame('sqlite', config('database.default'));
         $this->assertSame(':memory:', config('database.connections.sqlite.database'));
+        // Deliberately omit inventory JSON: the website must use the live projection only.
         Schema::create('player', function ($table) {
             $table->integer('id')->primary();
             $table->string('name');
-            $table->text('items_bag');
-            $table->text('items_box');
+        });
+        Schema::create('noel_ranking', function ($table) {
+            $table->bigInteger('player_id')->primary();
+            $table->bigInteger('sock_count');
+            $table->timestamp('updated_at');
         });
     }
 
-    private function inventory(array $slots): string
+    private function player(int $id, string $name, int $count): void
     {
-        return json_encode(array_map(static fn (array $slot): string => json_encode($slot), $slots));
+        DB::table('player')->insert(['id' => $id, 'name' => $name]);
+        DB::table('noel_ranking')->insert(['player_id' => $id, 'sock_count' => $count, 'updated_at' => '2020-01-01 00:00:00']);
     }
 
-    private function player(int $id, string $name, array $bag, array $box = []): void
+    public function test_reads_server_aggregated_totals_without_inventory_json_or_waiting_for_logout(): void
     {
-        DB::table('player')->insert(['id' => $id, 'name' => $name,
-            'items_bag' => $this->inventory($bag), 'items_box' => $this->inventory($box)]);
-    }
-
-    public function test_counts_locked_and_tradable_stockings_in_bag_and_box_only(): void
-    {
-        $this->player(1, 'Chiến binh', [[649, 7, '[]'], [649, 11, '["[30,0]"]'], [648, 9000, '[]']],
-            [[649, 13, '[]'], [649, 17, '["[30,0]"]'], [-1, 0, '[]']]);
-        $this->player(2, 'Không có Tất', [[650, 1000, '[]']]);
+        $this->freezeTime();
+        $this->player(1, 'Chiến binh', 48);
+        $this->player(2, 'Không có Tất', 0);
         $snapshot = app(NoelLeaderboard::class)->snapshot();
         $this->assertSame('ready', $snapshot['status']);
         $this->assertSame([['name' => 'Chiến binh', 'total' => 48]], $snapshot['rows']);
-        $this->assertSame(now()->timestamp + 600, $snapshot['next_refresh_at']);
+        $this->assertSame(now()->timestamp + 15, $snapshot['next_refresh_at']);
+        $this->assertSame(now()->timestamp, $snapshot['updated_at'], 'Read time is independent of unchanged server row timestamps.');
     }
 
-    public function test_limits_to_ten_and_breaks_ties_by_player_id_without_publishing_ids(): void
+    public function test_limits_to_ten_breaks_ties_by_player_id_and_excludes_orphan_rankings(): void
     {
-        foreach (range(15, 1) as $id) {
-            $this->player($id, 'Player '.$id, [[649, 100, '[]']]);
-        }
+        foreach (range(15, 1) as $id) $this->player($id, 'Player '.$id, 100);
+        DB::table('noel_ranking')->insert(['player_id' => 9999, 'sock_count' => 999999, 'updated_at' => now()]);
         $rows = app(NoelLeaderboard::class)->snapshot()['rows'];
         $this->assertCount(10, $rows);
         $this->assertSame(array_map(static fn ($id) => 'Player '.$id, range(1, 10)), array_column($rows, 'name'));
         $this->assertSame(['name', 'total'], array_keys($rows[0]));
     }
 
-    public function test_use_and_trade_change_current_holdings_after_the_ten_minute_cache_expires(): void
+    public function test_used_up_and_traded_stockings_change_rank_as_soon_as_the_server_updates_the_table(): void
     {
         $this->freezeTime();
-        $this->player(1, 'A', [[649, 100, '[]']]);
-        $this->player(2, 'B', [[649, 10, '[]']]);
+        $this->player(1, 'OldChampion', 3113);
+        $this->player(2, 'NewChampion', 463);
         $service = app(NoelLeaderboard::class);
-        $before = $service->snapshot();
+        $this->assertSame('OldChampion', $service->snapshot()['rows'][0]['name']);
+        DB::table('noel_ranking')->where('player_id', 1)->update(['sock_count' => 0]);
+        DB::table('noel_ranking')->where('player_id', 2)->update(['sock_count' => 501]);
+        $this->travel(15)->seconds();
+        $this->assertSame([['name' => 'NewChampion', 'total' => 501]], $service->snapshot()['rows']);
+        $response = $this->getJson('/su-kien/noel/bang-xep-hang')->assertOk()->assertJsonPath('refresh_after', 15);
+        $this->assertStringNotContainsString('OldChampion', $response->json('html'));
+        $this->assertStringContainsString('NewChampion', $response->json('html'));
+        $this->assertStringContainsString('501', $response->json('html'));
+    }
+
+    public function test_old_ten_minute_cache_is_ignored_and_every_request_reads_the_live_top_ten(): void
+    {
+        $this->player(1, 'Current', 100);
+        Cache::put('noel-ranking-649-v1:'.hash('sha256', 'sqlite|:memory:'), [
+            'rows' => [['name' => 'Old cached player', 'total' => 9999]],
+            'next_refresh_at' => now()->timestamp + 600, 'updated_at' => now()->timestamp, 'status' => 'ready',
+        ], 86400);
         $queries = [];
         DB::listen(function ($query) use (&$queries) { $queries[] = $query->sql; });
-        $this->assertSame($before, $service->snapshot());
-        $this->assertSame([], $queries, 'Cache hits must not scan the game database.');
-
-        // A used 20 and traded 50 to B; the fixture represents the game's committed save.
-        DB::table('player')->where('id', 1)->update(['items_bag' => $this->inventory([[649, 30, '[]']])]);
-        DB::table('player')->where('id', 2)->update(['items_bag' => $this->inventory([[649, 10, '[]']]),
-            'items_box' => $this->inventory([[649, 50, '[]']])]);
-        $this->travel(599)->seconds();
-        $this->assertSame($before, $service->snapshot());
-        $this->travel(1)->seconds();
-        $this->assertSame([['name' => 'B', 'total' => 60], ['name' => 'A', 'total' => 30]], $service->snapshot()['rows']);
-    }
-
-    public function test_reads_all_player_chunks_and_handles_empty_and_malformed_slots(): void
-    {
-        $players = [];
-        foreach (range(1, 251) as $id) {
-            $players[] = ['id' => $id, 'name' => 'Empty '.$id, 'items_bag' => '[]', 'items_box' => '[]'];
+        $first = app(NoelLeaderboard::class)->snapshot();
+        $second = app(NoelLeaderboard::class)->snapshot();
+        $this->assertSame('Current', $first['rows'][0]['name']);
+        $this->assertSame($first['rows'], $second['rows']);
+        $this->assertCount(2, $queries);
+        foreach ($queries as $sql) {
+            $this->assertStringContainsString('noel_ranking', $sql);
+            $this->assertStringContainsString('limit 10', strtolower($sql));
+            $this->assertStringNotContainsString('items_bag', $sql);
+            $this->assertStringNotContainsString('items_box', $sql);
         }
-        DB::table('player')->insert($players);
-        DB::table('player')->where('id', 251)->update(['name' => 'Cuối danh sách',
-            'items_bag' => $this->inventory([[649, 3, '[]'], [649, -10, '[]'], [649, 'invalid', '[]'], [649, 0, '[]']]),
-            'items_box' => json_encode(['broken slot', [649, 4, []], null])]);
-        $this->player(252, 'Hỏng JSON', []);
-        DB::table('player')->where('id', 252)->update(['items_bag' => '{broken']);
-        $this->assertSame([['name' => 'Cuối danh sách', 'total' => 7]], app(NoelLeaderboard::class)->snapshot()['rows']);
     }
 
-    public function test_public_event_renders_escaped_names_assets_and_polling_fragment_without_database_writes(): void
+    public function test_public_event_and_polling_escape_names_and_only_execute_selects(): void
     {
-        $this->player(1, '<script>alert(1)</script>', [[649, 99, '[]']]);
+        $this->player(1, '<script>alert(1)</script>', 3000000000);
         $queries = [];
         DB::listen(function ($query) use (&$queries) { $queries[] = $query->sql; });
         $this->get('/cam-nang/'.NoelLeaderboard::ARTICLE_SLUG)->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private')
             ->assertSee('Top 10 Tất, vớ Giáng Sinh')->assertSee('noel-leaderboard.js')
+            ->assertSee('3.000.000.000')->assertSee('Tự làm mới mỗi 15 giây')
             ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)->assertDontSee('<script>alert(1)</script>', false);
         $this->assertGuest();
-        foreach ($queries as $sql) {
-            $this->assertStringStartsWith('select', strtolower(ltrim($sql)), 'Leaderboard must only read the game DB.');
-        }
-        $queries = [];
-        $response = $this->getJson('/su-kien/noel/bang-xep-hang')->assertOk()->assertHeader('Cache-Control', 'no-store, private');
+        $response = $this->getJson('/su-kien/noel/bang-xep-hang')->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private')->assertJsonPath('refresh_after', 15);
         $html = $response->json('html');
         $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
         $this->assertStringNotContainsString('<script>alert(1)</script>', $html);
-        $this->assertSame([], $queries);
+        foreach ($queries as $sql) $this->assertStringStartsWith('select', strtolower(ltrim($sql)));
+        $this->assertCount(2, $queries);
         $this->get('/cam-nang/lo-trinh-khoi-dau')->assertOk()->assertDontSee('noel-leaderboard.js')->assertDontSee('Top 10 Tất, vớ Giáng Sinh');
     }
 
-    public function test_database_outage_keeps_the_event_readable_and_preserves_previous_standings(): void
+    public function test_table_outage_keeps_the_event_readable_then_recovers_without_waiting_ten_minutes(): void
     {
         $this->freezeTime();
-        $this->player(1, 'Giữ kết quả', [[649, 23, '[]']]);
+        $this->player(1, 'Giữ kết quả', 23);
         $service = app(NoelLeaderboard::class);
         $before = $service->snapshot();
-        Schema::drop('player');
-        $this->travel(600)->seconds();
+        Schema::rename('noel_ranking', 'ranking_temporarily_offline');
+        $this->travel(15)->seconds();
         $after = $service->snapshot();
         $this->assertSame('stale', $after['status']);
         $this->assertSame($before['rows'], $after['rows']);
         $this->assertSame($before['updated_at'], $after['updated_at']);
         $this->get('/cam-nang/'.NoelLeaderboard::ARTICLE_SLUG)->assertOk()->assertSee('Giữ kết quả')->assertSee('Chưa tải được dữ liệu mới');
         Cache::flush();
-        $this->get('/cam-nang/'.NoelLeaderboard::ARTICLE_SLUG)->assertOk()->assertSee('Chưa kết nối được dữ liệu xếp hạng')->assertDontSee('SQLSTATE');
-    }
-
-    public function test_a_concurrent_refresh_serves_the_existing_snapshot_without_a_second_scan(): void
-    {
-        $this->freezeTime();
-        $this->player(1, 'Cache', [[649, 5, '[]']]);
-        $service = app(NoelLeaderboard::class);
-        $before = $service->snapshot();
-        $this->travel(600)->seconds();
-        $key = 'noel-ranking-649-v1:'.hash('sha256', 'sqlite|:memory:').':refresh';
-        $lock = Cache::lock($key, 120);
-        $this->assertTrue($lock->get());
-        $queries = [];
-        DB::listen(function ($query) use (&$queries) { $queries[] = $query->sql; });
-        try {
-            $snapshot = $service->snapshot();
-            $this->assertSame('updating', $snapshot['status']);
-            $this->assertSame($before['rows'], $snapshot['rows']);
-            $this->assertSame([], $queries);
-        } finally {
-            $lock->release();
-        }
+        $this->get('/cam-nang/'.NoelLeaderboard::ARTICLE_SLUG)->assertOk()->assertSee('Chưa đọc được dữ liệu từ bảng noel_ranking')->assertDontSee('SQLSTATE');
+        Schema::rename('ranking_temporarily_offline', 'noel_ranking');
+        DB::table('noel_ranking')->where('player_id', 1)->update(['sock_count' => 0]);
+        $recovered = $service->snapshot();
+        $this->assertSame('ready', $recovered['status']);
+        $this->assertSame([], $recovered['rows']);
+        $this->get('/cam-nang/'.NoelLeaderboard::ARTICLE_SLUG)->assertOk()->assertSee('Đường đua đang chờ bạn!')->assertDontSee('Giữ kết quả');
     }
 }
