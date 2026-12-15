@@ -27,6 +27,19 @@ class DeploymentConfigTest extends TestCase
         config(['portal.downloads.android.url' => 'javascript:alert(1)']);
         $this->assertFalse(app(DownloadCatalog::class)->all()['android']['available']);
         $this->assertFalse(app(DownloadCatalog::class)->all()['ios']['available']);
+        $ipa = 'https://github.com/example/downloads/releases/latest/download/NROVIPXYZ-iOS.ipa';
+        config(['portal.downloads.ios.url' => $ipa, 'portal.downloads.ios.enabled' => false]);
+        $this->get('/tai-game')->assertOk()->assertDontSee('href="'.$ipa.'"', false);
+        config(['portal.downloads.ios.enabled' => true]);
+        foreach (['/', '/tai-game'] as $path) {
+            $this->get($path)->assertOk()->assertSee('href="'.$ipa.'"', false)->assertSee('Tải IPA');
+            $this->assertGuest();
+        }
+        foreach (['http://example.test/game.ipa', 'javascript:alert(1)', ''] as $invalid) {
+            config(['portal.downloads.ios.url' => $invalid]);
+            $this->assertFalse(app(DownloadCatalog::class)->all()['ios']['available']);
+            $this->get('/tai-game')->assertOk()->assertDontSee('Tải IPA');
+        }
         Http::assertNothingSent();
     }
 

@@ -30,12 +30,12 @@ class GuideContentTest extends TestCase
     {
         $repository = app(GuideRepository::class);
         $articles = $repository->all();
-        $this->assertCount(25, $articles);
-        $this->assertCount(25, $articles->pluck('slug')->unique());
+        $this->assertCount(26, $articles);
+        $this->assertCount(26, $articles->pluck('slug')->unique());
         foreach ($articles as $article) {
             $this->assertFileExists(public_path('images/game/'.$article['image']));
             $this->assertTrue($repository->categories()->has($article['category']));
-            $this->assertSame($article['id'] === 25 ? '2026-12-08' : '2026-12-07', $article['updated_at']);
+            $this->assertSame(match ($article['id']) { 26 => '2026-12-15', 25 => '2026-12-08', default => '2026-12-07' }, $article['updated_at']);
             $rendered = $repository->render($article['markdown']);
             if ($article['id'] !== 16) { $this->assertNotEmpty($rendered['toc']); }
             preg_match_all('~href="/cam-nang/([^"#?]+)~', $rendered['html'], $links);

@@ -45,10 +45,10 @@
         <div class="payment-heading"><div><span class="coin-eyebrow">THƯỞNG TỰ ĐỘNG</span><h2>Nạp Coin, nhận thêm quà</h2></div><span class="coin-pill">Tiêu Coin vẫn giữ tích lũy</span></div>
         @foreach(['first'=>['Quà nạp đầu','Chỉ lần nạp thành công đầu tiên. Nhận một mốc cao nhất đủ điều kiện.'],'normal'=>['Quà tích lũy','Tổng Coin nạp thành công. Mỗi mốc được nhận một lần.'],'vip'=>['VIP hằng ngày','Nạp liên tiếp từ ngày 2 để nhận quà tăng dần. Bỏ một ngày sẽ về ngày 1.']] as $kind=>[$title,$description])
             @if($kind!=='first' || $first)
-            <details class="payment-rules reward-{{ $kind }}" @if($kind==='first') data-first-only open @endif><summary><span>{{ $title }}<small>{{ $description }}</small></span><span aria-hidden="true">＋</span></summary><div class="reward-tier-grid">@forelse($data['settings'][$kind] as $tier)<article class="reward-tier"><span class="tier-label">@if($kind==='vip')Ngày {{ $tier['day'] }} · @endif{{ $tier['name'] }}</span><h3>✦ {{ $money($tier['coin']) }} Coin</h3><ul>@foreach($tier['rewards'] as $r)<li>{{ $money($r['quantity']) }} × {{ $rewardName($r) }}</li>@endforeach</ul></article>@empty<p>Chưa có mốc thưởng.</p>@endforelse</div></details>
+            <details class="payment-rules reward-{{ $kind }}" @if($kind==='vip') hidden @endif @if($kind==='first') data-first-only open @endif><summary><span>{{ $title }}<small>{{ $description }}</small></span><span aria-hidden="true">＋</span></summary><div class="reward-tier-grid">@forelse($data['settings'][$kind] as $tier)<article class="reward-tier"><span class="tier-label">@if($kind==='vip')Ngày {{ $tier['day'] }} · @endif{{ $tier['name'] }}</span><h3>✦ {{ $money($tier['coin']) }} Coin</h3><ul>@foreach($tier['rewards'] as $r)<li>{{ $money($r['quantity']) }} × {{ $rewardName($r) }}</li>@endforeach</ul></article>@empty<p>Chưa có mốc thưởng.</p>@endforelse</div></details>
             @endif
         @endforeach
-        <p class="payment-note">Quà được cấp tự động, không cần bấm nhận. Ngày nạp tính theo lúc xác nhận thành công, giờ Việt Nam. VIP nhận theo nhóm ngày cao nhất đã đạt; không cộng thêm quà của các nhóm ngày trước.</p>
+        <p class="payment-note">Quà được cấp tự động, không cần bấm nhận. Ngày nạp tính theo lúc xác nhận thành công, giờ Việt Nam. <span hidden>VIP nhận theo nhóm ngày cao nhất đã đạt; không cộng thêm quà của các nhóm ngày trước.</span></p>
     </section>
 
     <section id="lich-su-nap" class="coin-card" data-payment-pane="history">

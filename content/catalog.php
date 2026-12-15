@@ -2,6 +2,7 @@
 
 return [
     'categories' => [
+        'su-kien' => ['label' => 'Sự kiện', 'icon' => 'gift', 'color' => 'red'],
         'bat-dau' => ['label' => 'Khởi đầu', 'icon' => 'compass', 'color' => 'green'],
         'trang-bi' => ['label' => 'Farm & trang bị', 'icon' => 'sword', 'color' => 'blue'],
         'suc-manh' => ['label' => 'Chuyển sinh & sư phụ', 'icon' => 'flame', 'color' => 'orange'],
@@ -12,6 +13,7 @@ return [
         'bang-hoi' => ['label' => 'Bang hội & phó bản', 'icon' => 'shield', 'color' => 'green'],
     ],
     'articles' => [
+        [26, 'su-kien-noel-san-nguoi-tuyet', 'Sự kiện Noel – Săn Người Tuyết, rinh quà Giáng Sinh', 'su-kien', 'Thỏ Đại Ca tại Đảo Kame · Hai Map Băng · Vé Giáng Sinh và phần thưởng đặc biệt.', 'HOT', true, '2026-12-15'],
         [1, 'lo-trinh-khoi-dau', 'Lộ trình khởi đầu', 'bat-dau', 'Nhiệm vụ đầu · Capsule · Nhận đệ · Bang hội và phó bản.', 'Nên đọc đầu tiên', true],
         [2, 'khai-niem-va-tien-te', 'Các khái niệm và tài nguyên', 'bat-dau', 'SM/TN · EXP · Điểm Boss · Phân biệt phí và nguyên liệu.', null, false],
         [3, 'set-kich-hoat-capsule', 'Kiếm set kích hoạt bằng Capsule', 'trang-bi', 'Farm đầu làng hoặc Thỏ Đại Ca · Mở Bạc, chọn món bằng Vàng.', 'Cần biết', true],

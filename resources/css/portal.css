@@ -51,6 +51,26 @@
 .portal-v2 .compact-row .row-description { font-size: .875rem; line-height: 1.7; margin-top: 4px; color: #75836a; }
 .portal-v2 .compact-row .row-chevron { margin: 0 0 0 10px; }
 .portal-v2 .badge { font-size: .65rem; padding: 2px 7px; }
+.portal-v2 .compact-row.event-row {
+    margin: 12px;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background: linear-gradient(110deg, #fffdf4, #fff1e9) padding-box,
+        linear-gradient(110deg, #d5353b, #eab94d, #259777) border-box;
+    box-shadow: 0 4px 14px #b9512520;
+}
+.portal-v2 .compact-row.event-row:hover,
+.portal-v2 .compact-row.event-row:focus-visible {
+    background: linear-gradient(110deg, #fff5dd, #ffe7de) padding-box,
+        linear-gradient(110deg, #d5353b, #eab94d, #259777) border-box;
+}
+.portal-v2 .event-row .badge {
+    color: #fff;
+    background: #b92534;
+    border-color: #b92534;
+    font-weight: 800;
+    letter-spacing: .04em;
+}
 .download-stage { display: flex; align-items: center; flex-direction: column; justify-content: center; gap: 30px; min-height: 360px; background: linear-gradient(#0c292da8, #0c292dd8), url('/images/hero.webp') center 40%/cover; border-radius: 12px; }
 .download-stage h1 { color: #fff4d7; font-size: 2rem; font-weight: 800; }
 .download-stage .muted { color: #c9d9c6; font-size: .875rem!important; }

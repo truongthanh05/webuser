@@ -144,7 +144,7 @@ Tham khảo [Cloudflare Tunnel routing](https://developers.cloudflare.com/tunnel
 
 Repository public riêng: https://github.com/truongthanh05/nrovipxyz-downloads. Tạo Release và upload **đúng tên** NROVIPXYZ_Setup.exe, NROVIPXYZ.apk. Release không được để draft; latest phải trỏ tới bản phát hành mong muốn.
 
-Mẫu .env đã có URL latest/download và cả hai cờ DOWNLOAD_WINDOWS_ENABLED=false, DOWNLOAD_ANDROID_ENABLED=false. Dù URL được điền sẵn, nút vẫn “Đang cập nhật”. iOS luôn “Chưa hỗ trợ”.
+Mẫu .env có URL latest/download và ba cờ DOWNLOAD_WINDOWS_ENABLED=false, DOWNLOAD_ANDROID_ENABLED=false, DOWNLOAD_IOS_ENABLED=false. Chỉ nền tảng đã bật và có URL HTTPS mới cho tải. iOS dùng asset `NROVIPXYZ-iOS.ipa`: upload vào Release mới nhất rồi đặt `DOWNLOAD_IOS_ENABLED=true` và `DOWNLOAD_IOS_URL=https://github.com/truongthanh05/nrovipxyz-downloads/releases/latest/download/NROVIPXYZ-iOS.ipa` trong .env. Nếu tạo Release mới, nhớ giữ cả asset PC/APK trong Release mới để các URL latest/download không mất file. Nút iOS tải IPA; việc cài/chạy còn cần bản ký và cách phân phối phù hợp.
 
 Sau khi tự kiểm tra file tải được từ GitHub, đổi cờ tương ứng thành true trong .env rồi chạy config:cache. Có thể chỉ bật một nền tảng. URL phải là HTTPS; metadata VERSION/UPDATED_AT/SHA256 vẫn là tùy chọn. App không tự gọi GitHub kiểm tra Release theo từng request.
 

@@ -14,14 +14,13 @@ class DownloadCatalog
         ] as $platform => $presentation) {
             $settings = config('portal.downloads.'.$platform, []);
             $url = $settings['url'] ?? null;
-            $available = $platform !== 'ios'
-                && filter_var($settings['enabled'] ?? false, FILTER_VALIDATE_BOOLEAN)
+            $available = filter_var($settings['enabled'] ?? false, FILTER_VALIDATE_BOOLEAN)
                 && is_string($url) && filter_var($url, FILTER_VALIDATE_URL)
                 && parse_url($url, PHP_URL_SCHEME) === 'https';
             $downloads[$platform] = $presentation + [
                 'available' => (bool) $available,
                 'url' => $available ? $url : null,
-                'status' => $platform === 'ios' ? 'Chưa hỗ trợ' : ($available ? 'Tải ngay' : 'Đang cập nhật'),
+                'status' => $available ? ($platform === 'ios' ? 'Tải IPA' : 'Tải ngay') : ($platform === 'ios' ? 'Chưa hỗ trợ' : 'Đang cập nhật'),
             ];
         }
         return $downloads;
