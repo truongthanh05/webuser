@@ -29,6 +29,7 @@ Thumbs.db
 
 # Local data, exports and credentials must never enter source control.
 *.sql
+!payments/svip.sql
 *.sql.gz
 *.sql.zip
 *.sqlite

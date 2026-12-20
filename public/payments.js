@@ -22,13 +22,14 @@
   all('[data-payment-jump]').forEach(a=>a.addEventListener('click',()=>activate(a.dataset.paymentJump)));
   all('[name=amount]').forEach(i=>i.addEventListener('change',()=>text('[data-package-preview]',`Bạn nhận ${money(Number(i.value)*Number(root.dataset.rate))} Coin với ${money(i.value)}đ`)));
   const updateOffers=()=>all('[data-exchange-form]').forEach(f=>{
-    const cost=Number(f.dataset.cost),enabled=root.dataset.exchangeEnabled==='1';f.querySelector('button').disabled=!enabled||cost>balance;
+    const cost=Number(f.dataset.cost),enabled=root.dataset.exchangeEnabled==='1'&&f.dataset.offerEnabled!=='0';f.querySelector('button').disabled=!enabled||cost>balance;
     f.querySelector('[data-offer-hint]').textContent=!enabled?'Tạm đóng đổi Coin':cost>balance?`Cần thêm ${money(cost-balance)} Coin`:'Sẵn sàng đổi thưởng';
   });
   updateOffers();
   all('[data-exchange-form]').forEach(f=>f.addEventListener('submit',e=>{
     e.preventDefault();exchangeForm=f;text('[data-confirm-name]',f.dataset.name);text('[data-confirm-cost]',money(f.dataset.cost)+' Coin');text('[data-confirm-remaining]',money(balance-Number(f.dataset.cost))+' Coin');
     el('[data-confirm-rewards]').replaceChildren(f.querySelector('.offer-rewards').cloneNode(true));el('[data-exchange-dialog]').showModal();
+    text('[data-exchange-note]',f.dataset.svip==='1'?'SVIP kích hoạt ngay và cộng tiếp hạn đang còn. Mỗi ngày về NPC trong nhà để nhận quà, không nhận bù ngày đã bỏ qua.':'Quà sẽ được cấp vào nhân vật của tài khoản này khi online và túi đủ chỗ.');
   }));
   el('[data-confirm-exchange]').addEventListener('click',()=>{
     if(!exchangeForm||Number(exchangeForm.dataset.cost)>balance)return;
@@ -45,6 +46,7 @@
     const waiting=order.kind==='deposit'&&order.status==='pending_payment'&&remaining>0;
     text('[data-order-code]',order.order_code);text('[data-order-state]',order.review_reason?'Chờ đối soát':labels[order.status]||order.status);
     if(order.kind==='exchange'&&order.status==='pending_delivery')text('[data-order-state]','Đã trừ Coin · Đang cấp quà');
+    if(order.svip)text('[data-order-state]',`Đã cộng ${order.svip.days} ngày SVIP · Hết hạn 00:00 ${order.svip.expires_on} (giờ Việt Nam)`);
     el('#payment-order').dataset.state=order.status;
     if(order.wallet){balance=Number(order.wallet.balance);text('[data-wallet-balance]',money(balance)+' Coin');text('[data-total-coin]',money(order.wallet.total_coin)+' Coin');text('[data-vip-streak]',order.wallet.streak+' ngày');all('[data-first-only]').forEach(n=>n.hidden=order.wallet.first_order_id!==null);updateOffers();}
     text('[data-order-countdown]',waiting?`Quét mã trong ${Math.floor(remaining/60)}:${String(remaining%60).padStart(2,'0')}`:'');

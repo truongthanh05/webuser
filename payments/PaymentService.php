@@ -25,18 +25,20 @@ final class PaymentService {
     }
     private function enabled(): void {if(!($this->config['enabled']??false))throw new PaymentError('Nạp tiền đang tạm đóng.');}
     public function install(): void {
-        foreach(['schema.sql','extensions.sql'] as $file)foreach(explode(';',file_get_contents(__DIR__.'/'.$file)) as $sql)if(trim($sql)!=='')$this->db->exec($sql);
+        foreach(['schema.sql','extensions.sql','svip.sql'] as $file)foreach(explode(';',file_get_contents(__DIR__.'/'.$file)) as $sql)if(trim($sql)!=='')$this->db->exec($sql);
         $this->rows('INSERT IGNORE INTO web_deposit_settings(id,revision,settings,updated_by,updated_at) VALUES(1,1,?,?,?)',[$this->json(Rules::defaults()),'install',$this->now()]);
     }
     public function settings(): array {
         $r=$this->one('SELECT * FROM web_deposit_settings WHERE id=1');if(!$r)throw new PaymentError('Chưa cài module thanh toán.');
-        return ['revision'=>(int)$r['revision'],'settings'=>array_replace(['accept_orders'=>true,'exchange_enabled'=>true],json_decode($r['settings'],true,512,JSON_THROW_ON_ERROR))];
+        return ['revision'=>(int)$r['revision'],'settings'=>array_replace(['accept_orders'=>true,'exchange_enabled'=>true,'svip'=>Rules::svipDefaults()],json_decode($r['settings'],true,512,JSON_THROW_ON_ERROR))];
     }
     public function saveSettings(array $settings,int $revision,string $admin): array {
+        $settings['svip']??=$this->settings()['settings']['svip'];
         $s=Rules::validate($settings);
         return $this->tx(function()use($s,$revision,$admin){
             $old=$this->one('SELECT * FROM web_deposit_settings WHERE id=1 FOR UPDATE');if((int)$old['revision']!==$revision)throw new PaymentError('Cấu hình vừa được sửa. Tải lại trước khi lưu.');
             foreach(['first','normal','vip','exchange'] as $kind)foreach($s[$kind] as $tier)$this->validateCatalog($tier['rewards']);
+            $this->validateCatalog($s['svip']['rewards']);
             $this->rows('UPDATE web_deposit_settings SET settings=?,revision=revision+1,updated_by=?,updated_at=? WHERE id=1',[$this->json($s),$admin,$this->now()]);
             $this->audit('settings',$admin,['before'=>json_decode($old['settings'],true),'after'=>$s]);return $this->settings();
         });
@@ -117,6 +119,8 @@ final class PaymentService {
     public function getOrder(int $account,int $id): array {
         $o=$this->one('SELECT o.*,f.kind,f.coins,f.review_reason,a.bank_account_number_snapshot AS va,a.bank_account_name_snapshot AS holder,a.qr_payload FROM web_orders o JOIN web_order_finance f ON f.order_id=o.id LEFT JOIN web_payment_attempts a ON a.order_id=o.id WHERE o.id=? AND o.game_account_id=?',[$id,$account]);
         if(!$o)throw new PaymentError('Không tìm thấy đơn của tài khoản này.');
+        $policy=json_decode($this->one('SELECT policy FROM web_order_finance WHERE order_id=?',[$id])['policy'],true,512,JSON_THROW_ON_ERROR);
+        if(($policy['type']??'')==='svip')$o['svip']=['days'=>$policy['days'],'expires_on'=>$policy['expires_on']];
         $o['wallet']=$this->one('SELECT balance,total_coin,streak,first_order_id,last_day FROM web_coin_accounts WHERE account_id=?',[$account]);
         if($o['wallet']&&$o['wallet']['last_day']!==null&&$o['wallet']['last_day']<(new \DateTimeImmutable($this->now()))->modify('-1 day')->format('Y-m-d'))$o['wallet']['streak']=0;
         $o['rewards']=$this->rows('SELECT r.reward_code_snapshot,r.game_item_template_id_snapshot,r.quantity_snapshot,t.name reward_name,d.status,d.last_error_code FROM web_order_items i JOIN web_order_rewards r ON r.order_item_id=i.id JOIN web_reward_deliveries d ON d.order_reward_id=r.id LEFT JOIN item_template t ON t.id=r.game_item_template_id_snapshot WHERE i.order_id=?',[$id]);
@@ -180,11 +184,12 @@ final class PaymentService {
         $va=$this->one('SELECT * FROM web_virtual_accounts WHERE order_id=?',[$id]);if($va&&$va['state']==='RESERVED')$this->release($va,'paid',$policy);
         if($mode==='manual')$this->audit('match',$admin,['transaction'=>$bank['id'],'order'=>$id,'account'=>$account,'amount'=>$bank['amount_vnd'],'reason'=>$reason,'before'=>$order['status'],'after'=>$pending?'pending_delivery':'completed']);
     }
-    public function exchange(int $account,string $sku,string $key): array {
-        $this->enabled();$id=$this->tx(function()use($account,$sku,$key){
+    public function exchange(int $account,string $sku,string $key,?array $svipQuote=null): array {
+        $this->enabled();$id=$this->tx(function()use($account,$sku,$key,$svipQuote){
             $w=$this->wallet($account,true);
             $old=$this->one('SELECT order_id FROM web_order_finance WHERE request_key=?',[$key]);if($old){$o=$this->getOrder($account,(int)$old['order_id']);if($o['kind']!=='exchange')throw new PaymentError('Mã lượt đã dùng.');return (int)$old['order_id'];}
             $settings=$this->settings()['settings'];if(!($settings['exchange_enabled']??true))throw new PaymentError('Đổi Coin đang tạm đóng.');
+            if($sku==='svip-30d')return $this->exchangeSvip($account,$w,$settings['svip'],$key,$svipQuote);
             $offer=null;foreach($settings['exchange'] as $v)if($v['id']===$sku)$offer=$v;
             if(!$offer||$offer['rewards']===[])throw new PaymentError('Gói đổi không khả dụng.');
             $this->validateCatalog($offer['rewards']);if((int)$w['balance']<$offer['cost'])throw new PaymentError('Không đủ Coin.');
@@ -193,6 +198,40 @@ final class PaymentService {
             $this->rows("INSERT INTO web_coin_ledger(account_id,entry_key,order_id,delta,balance_after,kind,created_at) VALUES(?,?,?,?,?,'exchange',?)",[$account,'exchange-'.$o['id'],$o['id'],-$offer['cost'],$balance,$this->now()]);
             $this->enqueue($o,$offer['rewards']);return (int)$o['id'];
         });return $this->getOrder($account,$id);
+    }
+    private function exchangeSvip(int $account,array $wallet,array $offer,string $key,?array $quote): int {
+        $offer=Rules::svip($offer);
+        if($quote!==null&&(Rules::integer($quote['cost']??null,1,1_000_000_000_000)!==$offer['cost']||Rules::integer($quote['days']??null,1,3650)!==$offer['days']))
+            throw new PaymentError('Giá hoặc số ngày SVIP vừa thay đổi. Hãy tải lại trang và xác nhận gói mới; chưa trừ Coin.');
+        if(!$offer['enabled'])throw new PaymentError('Gói SVIP đang tạm ngừng bán. SVIP đã mua vẫn được điểm danh.');
+        if(!$this->svipStatus($account)['available'])throw new PaymentError('Chưa cập nhật dữ liệu SVIP. Hãy chạy launcher server mới trước.');
+        if((int)$wallet['balance']<$offer['cost'])throw new PaymentError('Không đủ Coin.');
+        $this->validateCatalog($offer['rewards']);
+        $at=$this->now();$today=Rules::day($at);
+        $this->rows('INSERT IGNORE INTO web_svip_accounts(account_id,expires_on,updated_at) VALUES(?,?,?)',[$account,$today,$at]);
+        $current=$this->one('SELECT expires_on FROM web_svip_accounts WHERE account_id=? FOR UPDATE',[$account])['expires_on'];
+        $expires=(new \DateTimeImmutable(max($today,$current)))->modify('+'.$offer['days'].' days')->format('Y-m-d');
+        if(strlen($expires)!==10||$expires>'9999-12-31')throw new PaymentError('Vượt giới hạn thời hạn SVIP.');
+        $policy=['type'=>'svip','previous_expires_on'=>$current,'expires_on'=>$expires]+$offer;
+        $o=$this->order($account,$offer['cost'],'exchange',-$offer['cost'],$policy,$key,null);
+        $id=(int)$o['id'];$balance=(int)$wallet['balance']-$offer['cost'];
+        $this->rows('UPDATE web_coin_accounts SET balance=? WHERE account_id=?',[$balance,$account]);
+        $this->rows("INSERT INTO web_coin_ledger(account_id,entry_key,order_id,delta,balance_after,kind,created_at) VALUES(?,?,?,?,?,'exchange',?)",[$account,'exchange-'.$id,$id,-$offer['cost'],$balance,$at]);
+        $this->rows('UPDATE web_svip_accounts SET expires_on=?,last_order_id=?,updated_at=? WHERE account_id=?',[$expires,$id,$at,$account]);
+        $this->rows("UPDATE web_order_items SET sku_snapshot='SVIP',name_snapshot=? WHERE order_id=?",['SVIP +'.$offer['days'].' ngày',$id]);
+        $this->rows("UPDATE web_orders SET status='completed',completed_at=?,updated_at=? WHERE id=?",[$at,$at,$id]);
+        return $id;
+    }
+    public function svipStatus(int $account): array {
+        $today=Rules::day($this->now());
+        try {
+            $row=$this->one('SELECT s.expires_on,EXISTS(SELECT 1 FROM web_svip_daily_claims c WHERE c.account_id=s.account_id AND c.claim_day=?) claimed_today FROM web_svip_accounts s WHERE s.account_id=?',[$today,$account]);
+        }catch(\PDOException $e){
+            if((int)($e->errorInfo[1]??0)!==1146)throw $e;
+            return ['available'=>false,'expires_on'=>null,'remaining_days'=>0,'claimed_today'=>false];
+        }
+        $end=$row['expires_on']??null;
+        return ['available'=>true,'expires_on'=>$end,'remaining_days'=>$end&&$end>$today?(int)(new \DateTimeImmutable($today))->diff(new \DateTimeImmutable($end))->days:0,'claimed_today'=>(bool)($row['claimed_today']??false)];
     }
     public function normalize(array $p,string $source): array {
         $api=$source==='api';$direction=$p[$api?'transfer_type':'transferType']??'';
@@ -330,11 +369,13 @@ final class PaymentService {
         $this->expire();$w=$this->wallet($id);$s=$this->settings()['settings'];$today=Rules::day($this->now());
         if($w['last_day']!==$today&&$w['last_day']!==(new \DateTimeImmutable($today))->modify('-1 day')->format('Y-m-d'))$w['streak']=0;
         $wanted=[];foreach(['first','normal','vip','exchange'] as $kind)foreach($s[$kind] as $tier)foreach($tier['rewards'] as $r)if($r['id']>=0)$wanted[$r['id']]=true;
+        foreach($s['svip']['rewards'] as $r)if($r['id']>=0)$wanted[$r['id']]=true;
         $names=[];if($wanted)foreach($this->rows('SELECT id,name FROM item_template WHERE id IN('.implode(',',array_fill(0,count($wanted),'?')).')',array_keys($wanted)) as $item)$names[$item['id']]=$item['name'];
         $data=['enabled'=>(bool)$this->config['enabled']&&($s['accept_orders']??true),'exchange_enabled'=>(bool)$this->config['enabled']&&($s['exchange_enabled']??true),'wallet'=>$w,'settings'=>$s,'catalog_names'=>$names,'history_page'=>$historyPage,'pending'=>$this->one("SELECT o.id FROM web_orders o JOIN web_order_finance f ON f.order_id=o.id WHERE o.game_account_id=? AND f.kind='deposit' AND o.status='pending_payment' ORDER BY o.id DESC LIMIT 1",[$id]),
             'orders'=>$this->rows('SELECT o.id,o.order_code,o.total_vnd,o.status,o.created_at,f.kind,f.coins FROM web_orders o JOIN web_order_finance f ON f.order_id=o.id WHERE o.game_account_id=? ORDER BY o.id DESC LIMIT 50 OFFSET '.$offset,[$id]),
             'ledger'=>$this->rows('SELECT order_id,delta,balance_after,kind,created_at FROM web_coin_ledger WHERE account_id=? ORDER BY id DESC LIMIT 50 OFFSET '.$offset,[$id]),
             'claims'=>$this->rows('SELECT kind,tier_id,period_key,rewards,created_at FROM web_deposit_reward_claims WHERE account_id=? ORDER BY created_at DESC,claim_key DESC LIMIT 50 OFFSET '.$offset,[$id])];
+        $data['svip']=$this->svipStatus($id);
         $data['has_more']=max(count($data['orders']),count($data['ledger']),count($data['claims']))===50;return $data;
     }
     public function top(): array {

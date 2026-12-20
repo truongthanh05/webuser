@@ -19,7 +19,17 @@ final class Rules {
         }
         return ['accept_orders'=>true,'exchange_enabled'=>true,'coin_per_vnd'=>2,'reservation_seconds'=>600,'cooldown_seconds'=>300,'min_order_interval'=>30,'packages'=>[10000,50000,100000,250000,500000,1000000],
             'first'=>[['id'=>'first-500k','name'=>'Quà nạp đầu 500.000 Coin','coin'=>500000,'day'=>1,'rewards'=>[$item(457,2000)]],['id'=>'first-1m','name'=>'Quà nạp đầu 1.000.000 Coin','coin'=>1000000,'day'=>1,'rewards'=>[$item(1693,1),$item(457,5000)]]],
-            'normal'=>$tiers,'vip'=>$vip,'exchange'=>$exchange];
+            'normal'=>$tiers,'vip'=>$vip,'exchange'=>$exchange,'svip'=>self::svipDefaults()];
+    }
+    public static function svipDefaults(): array {
+        return ['enabled'=>true,'cost'=>100000,'days'=>30,'rewards'=>[['id'=>-3,'quantity'=>50000,'options'=>null]]];
+    }
+    public static function svip(mixed $v): array {
+        if(!is_array($v)||!is_bool($v['enabled']??null))throw new PaymentError('Cấu hình SVIP không hợp lệ.');
+        $rewards=self::rewards($v['rewards']??[]);
+        if(!$rewards)throw new PaymentError('SVIP cần ít nhất một phần thưởng điểm danh.');
+        return ['enabled'=>$v['enabled'],'cost'=>self::integer($v['cost']??null,1,1_000_000_000_000),
+            'days'=>self::integer($v['days']??null,1,3650),'rewards'=>$rewards];
     }
     public static function rewards(mixed $input): array {
         if(!is_array($input)||!array_is_list($input)||count($input)>30)throw new PaymentError('Tối đa 30 phần thưởng.');
@@ -49,7 +59,10 @@ final class Rules {
                 $key=$kind==='exchange'?'cost':'coin';$t[$key]=self::integer($t[$key]??null,1,1_000_000_000_000);
                 $t['day']=self::integer($t['day']??1,1,365);$t['rewards']=self::rewards($t['rewards']??[]);
             }unset($t);
-        }return array_intersect_key($s,array_flip(array_keys(self::defaults())));
+        }
+        foreach($s['exchange'] as $tier)if($tier['id']==='svip-30d')throw new PaymentError('Mã svip-30d dành riêng cho gói SVIP.');
+        $s['svip']=self::svip($s['svip']??self::svipDefaults());
+        return array_intersect_key($s,array_flip(array_keys(self::defaults())));
     }
     public static function day(string $timestamp): string {return (new \DateTimeImmutable($timestamp,new \DateTimeZone('Asia/Ho_Chi_Minh')))->format('Y-m-d');}
     public static function progression(array $wallet,string $at,int $coins): array {

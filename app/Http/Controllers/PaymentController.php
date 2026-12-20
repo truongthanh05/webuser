@@ -32,10 +32,15 @@ final class PaymentController extends Controller {
         return redirect()->route('account.donate')->with('status','Đã hủy đơn. Không dùng lại QR cũ.');
     }
     public function exchange(Request $r,Payments $payments) {
-        $v=$r->validate(['sku'=>'required|string|max:60','request_key'=>'required|uuid']);
-        try {$o=$payments->service()->exchange((int)$r->user()->id,$v['sku'],$v['request_key']);}
+        $v=$r->validate(['sku'=>'required|string|max:60','request_key'=>'required|uuid',
+            'expected_cost'=>'required_if:sku,svip-30d|nullable|integer|min:1|max:1000000000000',
+            'expected_days'=>'required_if:sku,svip-30d|nullable|integer|min:1|max:3650']);
+        $quote=$v['sku']==='svip-30d'?['cost'=>(int)$v['expected_cost'],'days'=>(int)$v['expected_days']]:null;
+        try {$o=$payments->service()->exchange((int)$r->user()->id,$v['sku'],$v['request_key'],$quote);}
         catch(PaymentError $e){return back()->withErrors(['payment'=>$e->getMessage()]);}
-        return redirect()->route('account.donate',['order'=>$o['id']])->with('status','Đã ghi yêu cầu đổi Coin. Quà tự vào game khi nhân vật online và túi đủ chỗ.');
+        return redirect()->route('account.donate',['order'=>$o['id']])->with('status',isset($o['svip'])
+            ?'Đã cộng '.$o['svip']['days'].' ngày SVIP. Hết hạn lúc 00:00 ngày '.$o['svip']['expires_on'].' (giờ Việt Nam). Về nhà gặp NPC để điểm danh.'
+            :'Đã ghi yêu cầu đổi Coin. Quà tự vào game khi nhân vật online và túi đủ chỗ.');
     }
     public function webhook(Request $r,Payments $payments) {
         if(!config('payments.enabled'))return response()->json(['success'=>false],503);
