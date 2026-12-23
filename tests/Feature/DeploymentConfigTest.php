@@ -40,6 +40,16 @@ class DeploymentConfigTest extends TestCase
             $this->assertFalse(app(DownloadCatalog::class)->all()['ios']['available']);
             $this->get('/tai-game')->assertOk()->assertDontSee('Tải IPA');
         }
+        $jar = 'https://github.com/example/downloads/releases/latest/download/NROVIPXYZ-Classic.jar';
+        config(['portal.downloads.jar.url' => $jar, 'portal.downloads.jar.enabled' => false]);
+        $this->get('/tai-game')->assertOk()->assertSee('JAR')->assertDontSee($jar);
+        config(['portal.downloads.jar.enabled' => true]);
+        foreach (['/', '/tai-game'] as $path) {
+            $this->get($path)->assertOk()->assertSee('href="'.$jar.'"', false)->assertSee('Tải JAR');
+            $this->assertGuest();
+        }
+        config(['portal.downloads.jar.url' => 'http://example.test/game.jar']);
+        $this->assertFalse(app(DownloadCatalog::class)->all()['jar']['available']);
         Http::assertNothingSent();
     }
 

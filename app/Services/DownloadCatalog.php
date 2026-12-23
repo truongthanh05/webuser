@@ -11,6 +11,7 @@ class DownloadCatalog
             'android' => ['label' => 'APK', 'icon' => 'android', 'class' => 'apk'],
             'ios' => ['label' => 'iOS', 'icon' => 'apple', 'class' => 'ios'],
             'windows' => ['label' => 'PC', 'icon' => 'monitor', 'class' => 'pc'],
+            'jar' => ['label' => 'JAR', 'icon' => 'java', 'class' => 'jar'],
         ] as $platform => $presentation) {
             $settings = config('portal.downloads.'.$platform, []);
             $url = $settings['url'] ?? null;
@@ -20,7 +21,11 @@ class DownloadCatalog
             $downloads[$platform] = $presentation + [
                 'available' => (bool) $available,
                 'url' => $available ? $url : null,
-                'status' => $available ? ($platform === 'ios' ? 'Tải IPA' : 'Tải ngay') : ($platform === 'ios' ? 'Chưa hỗ trợ' : 'Đang cập nhật'),
+                'status' => $available ? match ($platform) {
+                    'ios' => 'Tải IPA',
+                    'jar' => 'Tải JAR',
+                    default => 'Tải ngay',
+                } : ($platform === 'ios' ? 'Chưa hỗ trợ' : 'Đang cập nhật'),
             ];
         }
         return $downloads;

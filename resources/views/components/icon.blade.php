@@ -32,6 +32,7 @@
 @case('chevron')<path d="m9 5 7 7-7 7"/>@break
 @case('copy')<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V3H3v13h5"/>@break
 @case('shield')<path d="m12 2 9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6Z M8 12l3 3 5-6"/>@break
+@case('java')<path d="M3 10h14v5a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z M17 11h2a3 3 0 0 1 0 6h-2 M3 22h15 M7 7c-3-3 3-3 1-6 M12 7c-2-2 3-3 1-5"/>@break
 @case('monitor')<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4 M7 21h10"/>@break
 @case('phone')<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4 M11 5h2"/>@break
 @default<path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8Z M20 2v4 M18 4h4"/>
