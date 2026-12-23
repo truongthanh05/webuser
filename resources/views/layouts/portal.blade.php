@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="{{ asset('noel-leaderboard.css') }}?v={{ filemtime(public_path('noel-leaderboard.css')) }}">
     <script src="{{ asset('noel-leaderboard.js') }}?v={{ filemtime(public_path('noel-leaderboard.js')) }}" defer></script>
 @endisset
+    <link rel="stylesheet" href="{{ asset('li-xi.css') }}?v={{ filemtime(public_path('li-xi.css')) }}">
 </head>
 <body class="portal-v2">
 <a href="#main" class="skip-link">Đến nội dung chính</a>
@@ -47,5 +48,10 @@
 <button type="button" class="support-float" data-support-open><x-icon name="chat"/><span>Hỗ trợ</span></button>
 <dialog class="account-dialog support-dialog" id="support-dialog" aria-labelledby="support-heading"><button class="icon-button dialog-close" type="button" data-dialog-close aria-label="Đóng"><x-icon name="close"/></button><div class="dialog-brand">NRO<span>VIP</span>XYZ</div><h2 id="support-heading">Liên hệ & báo lỗi</h2><x-contacts/><p class="contact-status" role="status" aria-live="polite"></p><button type="button" class="button outline full" data-dialog-close>Đóng</button></dialog>
 <div class="toast" role="status" aria-live="polite" id="toast" hidden></div>
+<div class="li-xi-rain" aria-hidden="true">
+    @for ($i = 0; $i < 24; $i++)
+        <span></span>
+    @endfor
+</div>
 </body>
 </html>

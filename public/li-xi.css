@@ -1,0 +1,82 @@
+.li-xi-rain {
+    display: none;
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+    z-index: 10;
+    --edge: max(7vw, (100vw - 1160px) / 2);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .li-xi-rain { display: block; }
+}
+
+.li-xi-rain span {
+    --size: 19px;
+    --wind: 18px;
+    --alpha: .84;
+    position: absolute;
+    top: -48px;
+    left: var(--x);
+    width: var(--size);
+    aspect-ratio: 48 / 68;
+    animation: li-xi-fall var(--time) linear var(--delay) infinite;
+}
+.li-xi-rain span::before {
+    content: "";
+    display: block;
+    height: 100%;
+    background: url("li-xi.svg") center / contain no-repeat;
+    filter: drop-shadow(0 2px 2px #95281430);
+    animation: li-xi-sway calc(var(--time) * .28) ease-in-out var(--delay) infinite alternate;
+}
+.li-xi-rain span:nth-child(even) { right: var(--x); left: auto; --wind: -19px; }
+.li-xi-rain span:nth-child(3n) { --size: 14px; --alpha: .64; }
+.li-xi-rain span:nth-child(4n + 1) { --size: 23px; }
+.li-xi-rain span:nth-child(1)  { --x: calc(var(--edge) * .27); --time: 13s; --delay: -4s; }
+.li-xi-rain span:nth-child(2)  { --x: calc(var(--edge) * .68); --time: 16s; --delay: -12s; }
+.li-xi-rain span:nth-child(3)  { --x: calc(var(--edge) * .77); --time: 19s; --delay: -15s; }
+.li-xi-rain span:nth-child(4)  { --x: calc(var(--edge) * .18); --time: 15s; --delay: -2s; }
+.li-xi-rain span:nth-child(5)  { --x: calc(var(--edge) * .54); --time: 14s; --delay: -8s; }
+.li-xi-rain span:nth-child(6)  { --x: calc(var(--edge) * .43); --time: 21s; --delay: -9s; }
+.li-xi-rain span:nth-child(7)  { --x: calc(var(--edge) * .82); --time: 17s; --delay: -2.5s; }
+.li-xi-rain span:nth-child(8)  { --x: calc(var(--edge) * .12); --time: 13s; --delay: -8s; }
+.li-xi-rain span:nth-child(9)  { --x: calc(var(--edge) * .11); --time: 15s; --delay: -13.5s; }
+.li-xi-rain span:nth-child(10) { --x: calc(var(--edge) * .74); --time: 12s; --delay: -3.6s; }
+.li-xi-rain span:nth-child(11) { --x: calc(var(--edge) * .39); --time: 18s; --delay: -12s; }
+.li-xi-rain span:nth-child(12) { --x: calc(var(--edge) * .35); --time: 19s; --delay: -17s; }
+.li-xi-rain span:nth-child(13) { --x: calc(var(--edge) * .66); --time: 16s; --delay: -7s; }
+.li-xi-rain span:nth-child(14) { --x: calc(var(--edge) * .55); --time: 14s; --delay: -7.5s; }
+.li-xi-rain span:nth-child(n + 15) { --size: 13px; --alpha: .45; }
+.li-xi-rain span:nth-child(15) { --x: 24%; --time: 17s; --delay: -4s; }
+.li-xi-rain span:nth-child(16) { --x: 36%; --time: 18s; --delay: -11s; }
+.li-xi-rain span:nth-child(17) { --x: 42%; --time: 13s; --delay: -10s; }
+.li-xi-rain span:nth-child(18) { --x: 21%; --time: 15s; --delay: -5s; }
+.li-xi-rain span:nth-child(19) { --x: 13%; --time: 16s; --delay: -11s; }
+.li-xi-rain span:nth-child(20) { --x: 15%; --time: 14s; --delay: -2s; }
+.li-xi-rain span:nth-child(21) { --x: 33%; --time: 19s; --delay: -9s; }
+.li-xi-rain span:nth-child(22) { --x: 27%; --time: 17s; --delay: -14s; }
+.li-xi-rain span:nth-child(23) { --x: calc(var(--edge) * .19); --time: 15s; --delay: -7s; --size: 18px; --alpha: .8; }
+.li-xi-rain span:nth-child(24) { --x: calc(var(--edge) * .82); --time: 18s; --delay: -10s; --size: 16px; --alpha: .74; }
+
+@keyframes li-xi-fall {
+    0% { transform: translateY(0); opacity: 0; }
+    12%, 88% { opacity: var(--alpha); }
+    100% { transform: translateY(calc(100vh + 96px)); opacity: 0; }
+}
+@keyframes li-xi-sway {
+    from { transform: translateX(calc(var(--wind) * -.5)) rotate(-23deg) rotateY(42deg); }
+    50% { transform: translateX(calc(var(--wind) * .4)) rotate(6deg) rotateY(0); }
+    to { transform: translateX(var(--wind)) rotate(29deg) rotateY(-38deg); }
+}
+@media (max-width: 1350px) {
+    .li-xi-rain span:nth-child(n + 9):nth-child(-n + 14) { display: none; }
+    .li-xi-rain span:nth-child(-n + 8) { --alpha: .7; --size: 16px; }
+}
+@media (max-width: 700px) {
+    .li-xi-rain span:nth-child(n + 9) { display: none; }
+    .li-xi-rain span:nth-child(n) { --size: 13px; --alpha: .64; --wind: 7px; }
+    .li-xi-rain span:nth-child(even) { --wind: -7px; }
+}
