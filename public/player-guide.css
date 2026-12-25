@@ -12,32 +12,37 @@
 .portal-v2 .power-row .badge { background:#5045be; border-color:#5045be; color:white; font-weight:800 }
 .portal-v2 .power-row:is(:hover,:focus-visible) { border-color:#514fc9 }
 
+.portal-v2 .update-row .badge { color:#fff; background:#236348; border-color:#236348 }
+.article-body.compact-guide table { min-width:0; font-variant-numeric:tabular-nums }
+.article-body.compact-guide :is(td,th):last-child { font-weight:700; color:#24583e }
+@media(max-width:580px) {
+    .article-body.compact-guide :is(th,td) { padding:9px 6px; line-height:1.45; vertical-align:middle }
+    .article-body.compact-guide th { font-size:.765rem }
+    .article-body.compact-guide .table-scroll { margin:15px -5px }
+}
+
 .player-notice {
-    display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
-    background:#103c38; border:1px solid #174d41; border-radius:10px; overflow:hidden;
-    color:white; font-size:.94rem; line-height:1.6; margin-bottom:16px;
+    width:min(100%, 720px);
+    margin:0 auto 12px;
+    overflow:hidden;
+    color:#496254;
+    font-size:13px;
+    line-height:26px;
 }
-.notice-label {
-    display:flex; align-items:center; justify-content:center; gap:7px;
-    color:#3d2b08; background:#ffd472; font-weight:800; padding:0 16px;
-    align-self:stretch; min-height:46px;
-}
-.notice-label .icon { width:19px; height:19px }
-.notice-text { padding:10px 18px; display:grid; gap:6px }
-.notice-text strong { color:#ffdc89; margin-right:6px }
-.notice-text span + span strong { color:#92f4cf }
-.notice-toggle:not([hidden]) {
-    display:grid; place-items:center; width:44px; min-height:44px; align-self:stretch;
-    color:#ffdc89; border:0; border-left:1px solid #ffffff36; background:#ffffff08;
-}
-.notice-toggle:hover { background:#ffffff20 }
-.notice-toggle:focus-visible { outline:2px solid #ffdc89; outline-offset:-4px }
+.player-toolbar:has(+ .player-notice) { margin-bottom:8px }
+.notice-text strong { color:#2c5542; font-weight:650; margin-right:4px }
 .notice-text[aria-hidden] { display:none }
-.is-running .notice-window { overflow:hidden; mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent) }
-.is-running .notice-track { display:flex; width:max-content; animation:player-news var(--notice-time,40s) linear infinite }
-.is-running .notice-text { display:flex; gap:0; padding:0; white-space:nowrap; flex:none }
-.is-running .notice-text span { display:flex; align-items:center }
-.is-running .notice-text span::before { content:""; margin:0 20px; background:#ffd472; width:6px; height:6px; transform:rotate(45deg) }
+@media (prefers-reduced-motion:no-preference) {
+    html:not(.no-motion) .player-notice.is-running {
+        mask-image:linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+    }
+    html:not(.no-motion) .is-running .notice-track {
+        display:flex; width:max-content; animation:player-news 36s linear infinite;
+    }
+    html:not(.no-motion) .is-running .notice-text { display:flex; white-space:nowrap; flex:none }
+    .is-running .notice-text span { padding-left:18px }
+    .is-running .notice-text span::after { content:"·"; margin-left:18px }
+}
 @keyframes player-news { to { transform:translateX(-50%) } }
 .player-notice, .power-row, .power-guide { position:relative; z-index:11 }
 .power-guide { background:var(--paper) }
@@ -82,12 +87,8 @@
 .power-detail dt { color:var(--ink); font-weight:700 }
 .power-detail dl :nth-last-child(-n+2) { border-bottom:0; padding-bottom:0 }
 @media(max-width:680px) {
-    .notice-label { padding:0 9px; gap:4px; font-size:.84rem }
-    .notice-label .icon { width:16px }
-    .notice-text { font-size:.9rem; padding:10px }
-    .player-notice:not(.is-running) { grid-template-columns:1fr auto }
-    .player-notice:not(.is-running) .notice-window { grid-row:2; grid-column:1/-1 }
-    .player-notice:not(.is-running) .notice-label { justify-content:flex-start }
+    .player-notice { margin-bottom:8px; font-size:12px; line-height:24px }
+    html:not(.no-motion) .is-running .notice-track { animation-duration:39s }
     .power-nav { font-size:.9rem; gap:6px }
     .power-skill summary { grid-template-columns:36px minmax(0,1fr) 35% 14px; gap:7px; padding:10px 7px }
     .power-total { padding:7px 4px; text-align:center }

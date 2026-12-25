@@ -21,7 +21,7 @@ class PortalTest extends TestCase
     public function test_all_updated_articles_render_with_valid_toc_and_no_private_appendix(): void
     {
         $repository = app(GuideRepository::class);
-        $this->assertCount(26, $repository->all());
+        $this->assertCount(30, $repository->all());
         foreach ($repository->all() as $article) {
             $this->get('/cam-nang/'.$article['slug'])->assertOk()->assertSee($article['title'])->assertDontSee('SRC_NRO/src/')->assertDontSee('Phụ lục dành cho chủ server');
             $rendered = $repository->render($article['markdown']);
@@ -35,7 +35,7 @@ class PortalTest extends TestCase
     public function test_search_works_without_accents_and_filters_before_paginating(): void
     {
         $this->get('/cam-nang?q=chuyen+sinh&category=suc-manh')->assertOk()->assertSee('2 bài viết')->assertSee('Chọn sư phụ');
-        $this->get('/cam-nang?category=de-tu')->assertOk()->assertSee('4 bài viết');
+        $this->get('/cam-nang?category=de-tu')->assertOk()->assertSee('5 bài viết');
         $this->get('/cam-nang?page=2')->assertOk()->assertSee('Pha lê hóa')->assertDontSee('Nên đọc đầu tiên');
         $this->get('/cam-nang?q=zzzzzzzzzzzz')->assertOk()->assertSee('Chưa tìm thấy bài phù hợp');
     }

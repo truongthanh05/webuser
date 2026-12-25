@@ -24,7 +24,10 @@ class PortalController extends Controller
         $all = $this->guides->search($query, $category);
         $page = (int) ($validated['page'] ?? 1);
         $articles = new LengthAwarePaginator($all->forPage($page, 8), $all->count(), 8, $page, ['path' => $request->url(), 'query' => $request->except('page')]);
-        return view('portal.index', compact('articles', 'query', 'category') + ['categories' => $this->guides->categories()]);
+        return view('portal.index', compact('articles', 'query', 'category') + [
+            'categories' => $this->guides->categories(),
+            'guideCount' => count((require base_path('content/catalog.php'))['articles']),
+        ]);
     }
 
     public function show(string $slug)

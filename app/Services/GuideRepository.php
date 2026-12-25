@@ -30,7 +30,9 @@ class GuideRepository
                 'category_info' => $catalog['categories'][$category],
                 'minutes' => max(2, (int) ceil(Str::wordCount(strip_tags($markdown.' '.$skillText)) / 220)),
                 'updated_at' => $row[7] ?? config('portal.content_updated_at'),
-                'image' => [1 => '419.png', 2 => '4028.png', 3 => '5005.png', 4 => '5004.png', 5 => '32512.png', 6 => '419.png', 7 => 'kaioken.png', 8 => '6467.png', 9 => '6467.png', 10 => '7993.png', 11 => '2164.png', 12 => '32505.png', 13 => '5004.png', 14 => 'boss.png', 15 => '8618.png', 16 => '419.png', 17 => '32512.png', 18 => '8618.png', 19 => '8618.png', 20 => '4028.png', 21 => '419.png', 22 => 'boss.png', 23 => '5004.png', 24 => '419.png', 25 => '419.png', 26 => 'boss.png'][$id],
+                'image' => [1 => '419.png', 2 => '4028.png', 3 => '5005.png', 4 => '5004.png', 5 => '32512.png', 6 => '419.png', 7 => 'kaioken.png', 8 => '6467.png', 9 => '6467.png', 10 => '7993.png', 11 => '2164.png', 12 => '32505.png', 13 => '5004.png', 14 => 'boss.png', 15 => '8618.png', 16 => '419.png', 17 => '32512.png', 18 => '8618.png', 19 => '8618.png', 20 => '4028.png', 21 => '419.png', 22 => 'boss.png', 23 => '5004.png', 24 => '419.png', 25 => '419.png', 26 => 'boss.png',
+                    27 => '32512.png', 28 => '28815.png', 29 => '24001.png', 30 => '4028.png',
+                ][$id],
             ];
         });
     }

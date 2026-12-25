@@ -13,8 +13,12 @@ return [
         'bang-hoi' => ['label' => 'Bang hội & phó bản', 'icon' => 'shield', 'color' => 'green'],
     ],
     'articles' => [
+        [27, 'cap-nhat-phien-ban-moi', 'Thông báo cập nhật phiên bản mới', 'su-kien', 'Vòng quay Hắc Long, 13 boss mới, hỗ trợ 5 tab và các thay đổi trong chiến đấu.', 'MỚI', true, '2026-12-25'],
         [26, 'su-kien-noel-san-nguoi-tuyet', 'Sự kiện Noel – Săn Người Tuyết, rinh quà Giáng Sinh', 'su-kien', 'Thỏ Đại Ca tại Đảo Kame · Hai Map Băng · Vé Giáng Sinh và phần thưởng đặc biệt.', 'HOT', true, '2026-12-15'],
         [7, 'su-phu-va-nac-suc-manh', 'Chọn sư phụ & 9 hướng sức mạnh', 'suc-manh', 'Thiên Sứ · Hủy Diệt · Cực Hạn. Xem tổng sát thương, nội tại và set kích hoạt cho từng chiêu.', 'CẤP 10', true, '2026-12-25'],
+        [28, 'pet-rong-nhi', 'Pet Rồng Nhí – Tiến hóa và khai ấn', 'de-tu', 'Gặp Bulma Bunny tại Đảo Kame. Xem tỷ lệ từ 7 sao đến 1 sao và cách mở lại SD, HP, KI.', null, true, '2026-12-25'],
+        [29, 'than-an', 'Thần Ấn – Khắc trang bị theo 9 hướng sức mạnh', 'trang-bi', 'Bốn tầng Con Đường Rắn Độc, phí chế đá, tỷ lệ nâng Ấn I–III và 45 hiệu ứng.', null, true, '2026-12-25'],
+        [30, 'noi-tai-tai-loc', 'Nội tại Tài Lộc – Nhân vật phẩm khi treo farm', 'tien-ich', 'Hệ số x1–x5 cho sư phụ và đệ tử. Xem số vật phẩm nhận được và rủi ro khi mở lại.', null, true, '2026-12-25'],
         [1, 'lo-trinh-khoi-dau', 'Lộ trình khởi đầu', 'bat-dau', 'Nhiệm vụ đầu · Capsule · Nhận đệ · Bang hội và phó bản.', 'Nên đọc đầu tiên', true],
         [2, 'khai-niem-va-tien-te', 'Các khái niệm và tài nguyên', 'bat-dau', 'SM/TN · EXP · Điểm Boss · Phân biệt phí và nguyên liệu.', null, false],
         [3, 'set-kich-hoat-capsule', 'Kiếm set kích hoạt bằng Capsule', 'trang-bi', 'Farm đầu làng hoặc Thỏ Đại Ca · Mở Bạc, chọn món bằng Vàng.', 'Cần biết', true],
