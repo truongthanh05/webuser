@@ -23,6 +23,12 @@
     <script src="{{ asset('noel-leaderboard.js') }}?v={{ filemtime(public_path('noel-leaderboard.js')) }}" defer></script>
 @endisset
     <link rel="stylesheet" href="{{ asset('li-xi.css') }}?v={{ filemtime(public_path('li-xi.css')) }}">
+@if(request()->routeIs('home', 'forum', 'guides', 'guides.show'))
+    <link rel="stylesheet" href="{{ asset('player-guide.css') }}?v={{ filemtime(public_path('player-guide.css')) }}">
+@endif
+@if(request()->routeIs('home', 'forum', 'guides'))
+    <script src="{{ asset('player-notice.js') }}?v={{ filemtime(public_path('player-notice.js')) }}" defer></script>
+@endif
 </head>
 <body class="portal-v2">
 <a href="#main" class="skip-link">Đến nội dung chính</a>

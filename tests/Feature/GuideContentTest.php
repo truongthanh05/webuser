@@ -35,7 +35,7 @@ class GuideContentTest extends TestCase
         foreach ($articles as $article) {
             $this->assertFileExists(public_path('images/game/'.$article['image']));
             $this->assertTrue($repository->categories()->has($article['category']));
-            $this->assertSame(match ($article['id']) { 26 => '2026-12-15', 25 => '2026-12-08', default => '2026-12-07' }, $article['updated_at']);
+            $this->assertSame(match ($article['id']) { 7 => '2026-12-25', 26 => '2026-12-15', 25 => '2026-12-08', default => '2026-12-07' }, $article['updated_at']);
             $rendered = $repository->render($article['markdown']);
             if ($article['id'] !== 16) { $this->assertNotEmpty($rendered['toc']); }
             preg_match_all('~href="/cam-nang/([^"#?]+)~', $rendered['html'], $links);
@@ -64,6 +64,32 @@ class GuideContentTest extends TestCase
         $this->get('/cam-nang?q=Huyet+An+Gohan')->assertOk()->assertSee('Đệ Gohan');
         $this->get('/cam-nang?q=phap+ban+khong+ton+tai')->assertOk()->assertSee('Chưa tìm thấy bài phù hợp');
         $this->get('/hoi-dap')->assertOk()->assertSee('24 câu hỏi')->assertSee('Chân Mệnh')->assertSee('Bản Đồ Kho Báu');
+    }
+
+    public function test_power_guide_is_featured_and_searchable_with_all_nine_skill_totals(): void
+    {
+        foreach (['/', '/cam-nang', '/dien-dan'] as $url) {
+            $this->get($url)->assertOk()
+                ->assertSeeInOrder(['Sự kiện Noel', 'Chọn sư phụ', 'Lộ trình khởi đầu'])
+                ->assertSee('power-row')->assertSee('player-notice.js')
+                ->assertSee('đăng ký tối đa 3 tài khoản')->assertSee('đăng nhập tối đa 5 tài khoản')
+                ->assertSee('kiếm Hồng Ngọc');
+        }
+        $this->get('/cam-nang?q=Pikkoro+Daimao')->assertOk()->assertSee('Chọn sư phụ');
+        $guide = $this->get('/cam-nang/su-phu-va-nac-suc-manh')->assertOk();
+        $guide->assertSeeInOrder([
+            'Kaioken', '+534,92%', 'Dịch chuyển → Kame', '+700%', 'Quả cầu Kênh Khí', '+620%',
+            'Liên Hoàn', '+441,2%', 'Masenko', '+1.134,85%', 'Đẻ trứng', '549%', 'sức đánh của chủ',
+            'Tự phát nổ', '942%', 'HP tối đa', 'Antomic', '+802,14%', 'Hóa khỉ → Galick', '+428%',
+        ])->assertDontSee('+549%')->assertDontSee('+942%');
+        $paths = require base_path('content/power-paths.php');
+        foreach ($paths as $planet) {
+            $this->assertCount(3, $planet['skills']);
+            foreach ($planet['skills'] as $skill) {
+                $this->assertFileExists(public_path('images/game/'.$skill['icon'].'.png'));
+                $guide->assertSee($skill['set'])->assertSee($skill['passive']);
+            }
+        }
     }
 
     public function test_obsolete_rates_costs_and_unimplemented_upgrade_claims_are_removed(): void

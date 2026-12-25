@@ -21,6 +21,7 @@
             <button type="button" data-support-open><x-icon name="chat"/>Liên hệ</button>
         @endauth
     </div>
+    <x-player-notice/>
     <section id="forum-board" class="forum-board" aria-label="Diễn đàn thông tin">
         <x-forum-tabs active="forum"/>
         <div class="board-tools"><span>CẨM NANG GAME <small>· <x-content-date/></small></span><form action="{{ route('guides') }}" method="get" role="search"><label><x-icon name="search"/><span class="sr-only">Tìm hướng dẫn</span><input name="q" type="search" maxlength="120" placeholder="Tìm hướng dẫn…"></label><button type="submit" class="sr-only">Tìm</button></form></div>

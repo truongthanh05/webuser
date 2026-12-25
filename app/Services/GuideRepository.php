@@ -24,11 +24,13 @@ class GuideRepository
         return collect($catalog['articles'])->map(function (array $row) use ($catalog) {
             [$id, $slug, $title, $category, $description, $badge, $pinned] = $row;
             $markdown = file_get_contents(base_path(sprintf('content/guides/%02d.md', $id)));
-            return compact('id', 'slug', 'title', 'category', 'description', 'badge', 'pinned', 'markdown') + [
+            $paths = $id === 7 ? require base_path('content/power-paths.php') : [];
+            $skillText = collect($paths)->flatten()->implode(' ');
+            return compact('paths', 'skillText', 'id', 'slug', 'title', 'category', 'description', 'badge', 'pinned', 'markdown') + [
                 'category_info' => $catalog['categories'][$category],
-                'minutes' => max(2, (int) ceil(Str::wordCount(strip_tags($markdown)) / 220)),
+                'minutes' => max(2, (int) ceil(Str::wordCount(strip_tags($markdown.' '.$skillText)) / 220)),
                 'updated_at' => $row[7] ?? config('portal.content_updated_at'),
-                'image' => [1 => '419.png', 2 => '4028.png', 3 => '5005.png', 4 => '5004.png', 5 => '32512.png', 6 => '419.png', 7 => 'boss.png', 8 => '6467.png', 9 => '6467.png', 10 => '7993.png', 11 => '2164.png', 12 => '32505.png', 13 => '5004.png', 14 => 'boss.png', 15 => '8618.png', 16 => '419.png', 17 => '32512.png', 18 => '8618.png', 19 => '8618.png', 20 => '4028.png', 21 => '419.png', 22 => 'boss.png', 23 => '5004.png', 24 => '419.png', 25 => '419.png', 26 => 'boss.png'][$id],
+                'image' => [1 => '419.png', 2 => '4028.png', 3 => '5005.png', 4 => '5004.png', 5 => '32512.png', 6 => '419.png', 7 => 'kaioken.png', 8 => '6467.png', 9 => '6467.png', 10 => '7993.png', 11 => '2164.png', 12 => '32505.png', 13 => '5004.png', 14 => 'boss.png', 15 => '8618.png', 16 => '419.png', 17 => '32512.png', 18 => '8618.png', 19 => '8618.png', 20 => '4028.png', 21 => '419.png', 22 => 'boss.png', 23 => '5004.png', 24 => '419.png', 25 => '419.png', 26 => 'boss.png'][$id],
             ];
         });
     }
@@ -43,7 +45,7 @@ class GuideRepository
         $needle = Str::lower(Str::ascii($query));
         return $this->all()->filter(fn (array $article) =>
             (!$category || $article['category'] === $category) &&
-            (!$needle || str_contains(Str::lower(Str::ascii($article['title'].' '.$article['description'].' '.$article['markdown'])), $needle)))
+            (!$needle || str_contains(Str::lower(Str::ascii($article['title'].' '.$article['description'].' '.$article['markdown'].' '.$article['skillText'])), $needle)))
             ->values();
     }
 
