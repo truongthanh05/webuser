@@ -30,12 +30,12 @@ class GuideContentTest extends TestCase
     {
         $repository = app(GuideRepository::class);
         $articles = $repository->all();
-        $this->assertCount(30, $articles);
-        $this->assertCount(30, $articles->pluck('slug')->unique());
+        $this->assertCount(29, $articles);
+        $this->assertCount(29, $articles->pluck('slug')->unique());
         foreach ($articles as $article) {
             $this->assertFileExists(public_path('images/game/'.$article['image']));
             $this->assertTrue($repository->categories()->has($article['category']));
-            $this->assertSame(match ($article['id']) { 7, 27, 28, 29, 30 => '2026-12-25', 26 => '2026-12-15', 25 => '2026-12-08', default => '2026-12-07' }, $article['updated_at']);
+            $this->assertSame(match ($article['id']) { 7, 28, 29, 30 => '2026-12-25', 26 => '2026-12-15', 25 => '2026-12-08', default => '2026-12-07' }, $article['updated_at']);
             $rendered = $repository->render($article['markdown']);
             if ($article['id'] !== 16) { $this->assertNotEmpty($rendered['toc']); }
             preg_match_all('~href="/cam-nang/([^"#?]+)~', $rendered['html'], $links);
@@ -95,10 +95,11 @@ class GuideContentTest extends TestCase
     public function test_update_guides_and_compact_ticker_are_available_to_guests(): void
     {
         $this->get('/')->assertOk()
-            ->assertSeeInOrder(['Thông báo cập nhật phiên bản mới', 'Sự kiện Noel', 'Chọn sư phụ', 'Pet Rồng Nhí', 'Thần Ấn', 'Nội tại Tài Lộc'])
+            ->assertDontSee('Thông báo cập nhật phiên bản mới')
+            ->assertSeeInOrder(['Sự kiện Noel', 'Chọn sư phụ', 'Pet Rồng Nhí', 'Thần Ấn', 'Nội tại Tài Lộc'])
             ->assertDontSee('notice-toggle')->assertDontSee('notice-label');
-        $this->get('/thong-bao')->assertOk()->assertSee('cap-nhat-phien-ban-moi')->assertSee('pet-rong-nhi')->assertSee('than-an')->assertSee('noi-tai-tai-loc');
-        $this->get('/cam-nang/cap-nhat-phien-ban-moi')->assertOk()->assertSee('Cánh Sấm Sét Hoàng Kim')->assertSee('Biệt đội Mũ Rơm')->assertSee('38 khu');
+        $this->get('/thong-bao')->assertOk()->assertDontSee('cap-nhat-phien-ban-moi')->assertSee('pet-rong-nhi')->assertSee('than-an')->assertSee('noi-tai-tai-loc');
+        $this->get('/cam-nang/cap-nhat-phien-ban-moi')->assertNotFound();
         $this->get('/cam-nang/pet-rong-nhi')->assertOk()->assertSeeInOrder(['90%', '80%', '65%', '50%', '35%', '20%'])->assertSee('Thẻ Khai Ấn');
         $this->get('/cam-nang/than-an')->assertOk()->assertSee('80 tỷ sức mạnh')->assertSee('5,5 tỷ')->assertSee('Ấn III')->assertSee('45 hiệu ứng');
         $this->get('/cam-nang/noi-tai-tai-loc')->assertOk()->assertSee('10.000 Coin')->assertSee('75 mảnh')->assertSee('không áp dụng cho boss');

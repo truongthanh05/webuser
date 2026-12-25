@@ -12,7 +12,6 @@
 .portal-v2 .power-row .badge { background:#5045be; border-color:#5045be; color:white; font-weight:800 }
 .portal-v2 .power-row:is(:hover,:focus-visible) { border-color:#514fc9 }
 
-.portal-v2 .update-row .badge { color:#fff; background:#236348; border-color:#236348 }
 .article-body.compact-guide table { min-width:0; font-variant-numeric:tabular-nums }
 .article-body.compact-guide :is(td,th):last-child { font-weight:700; color:#24583e }
 @media(max-width:580px) {

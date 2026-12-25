@@ -4,13 +4,6 @@
 <div class="page-banner"><div class="container"><div class="eyebrow">GÓC THÔNG TIN CHÍNH THỨC</div><h1>Thông báo dành cho bạn</h1></div></div>
 <div class="container narrow content-shell">
     <section class="simple-panel">
-        <span class="badge attention">Phiên bản mới</span>
-        <h2>Vòng quay Hắc Long, 13 boss mới và 5 tab</h2>
-        <p>Hãy cập nhật client để mở đủ tính năng trên PC và điện thoại.</p>
-        <a class="button primary" href="{{ route('guides.show', 'cap-nhat-phien-ban-moi') }}">Xem toàn bộ thay đổi</a>
-        <a class="text-link" href="{{ route('downloads') }}">Tải game</a>
-    </section>
-    <section class="simple-panel">
         <h2>Hướng dẫn tính năng mới</h2>
         <p><a class="text-link" href="{{ route('guides.show', 'pet-rong-nhi') }}">Tiến hóa và khai ấn Pet Rồng Nhí</a></p>
         <p><a class="text-link" href="{{ route('guides.show', 'than-an') }}">Khắc Thần Ấn theo 9 hướng sức mạnh</a></p>
